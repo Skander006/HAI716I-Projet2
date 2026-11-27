@@ -73,5 +73,6 @@ Clés du résultat :
 
 ```python
 {"converged": bool, "rounds": int, "winner": "R" / "B" / None,
- "init_red": int, "final_red": int, "mean_gain": float}
+ "init_red": int, "final_red": int, "mean_gain": float,
+ "history": [nombre de rouges au départ, puis après chaque tour]}
 ```

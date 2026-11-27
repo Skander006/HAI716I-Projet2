@@ -39,6 +39,7 @@ def simulate(rule, n, seed, max_rounds=2000, mem_len=None, stubborn=0.0, stubbor
     pay = Payoff()
     agents = [Agent(i, rng.choice("RB"), mem_len) for i in range(n)]
     init_red = sum(a.color == "R" for a in agents)
+    history = [init_red]
     total_gain = 0
     plays = 0
     rounds = 0
@@ -54,6 +55,7 @@ def simulate(rule, n, seed, max_rounds=2000, mem_len=None, stubborn=0.0, stubbor
         for a, c in zip(agents, new_colors):
             a.color = c
             rules.maybe_reset(a, rng, reset)
+        history.append(sum(a.color == "R" for a in agents))
     converged = consensus(agents)
     return {
         "converged": converged,
@@ -62,4 +64,58 @@ def simulate(rule, n, seed, max_rounds=2000, mem_len=None, stubborn=0.0, stubbor
         "init_red": init_red,
         "final_red": sum(a.color == "R" for a in agents),
         "mean_gain": total_gain / plays if plays else 0.0,
+        "history": history,
     }
+
+
+def summarize(results):
+    done = [r for r in results if r["converged"]]
+    red = sum(r["winner"] == "R" for r in done)
+    ties = [r for r in done if r["init_red"] * 2 == r["n"]]
+    majority = sum(r["winner"] == ("R" if r["init_red"] * 2 > r["n"] else "B")
+                   for r in done if r["init_red"] * 2 != r["n"])
+    return {
+        "parties": len(results),
+        "converge": len(done),
+        "tours_moyens": sum(r["rounds"] for r in done) / len(done) if done else None,
+        "rouge_gagne": red,
+        "bleu_gagne": len(done) - red,
+        "majorite_initiale_gagne": majority,
+        "egalites_initiales": len(ties),
+    }
+
+
+def main(argv=None):
+    import argparse
+    parser = argparse.ArgumentParser(description="Jeu du tee-shirt")
+    parser.add_argument("--rule", default="keep", choices=sorted(rules.RULES))
+    parser.add_argument("--n", type=int, default=100)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--seeds", type=int, default=1)
+    parser.add_argument("--max-rounds", type=int, default=2000)
+    parser.add_argument("--mem-len", type=int, default=None)
+    parser.add_argument("--trace", action="store_true")
+    args = parser.parse_args(argv)
+    results = []
+    for s in range(args.seed, args.seed + args.seeds):
+        r = simulate(args.rule, args.n, s, max_rounds=args.max_rounds, mem_len=args.mem_len)
+        r["n"] = args.n
+        results.append(r)
+        if args.seeds == 1:
+            if args.trace:
+                for t, red in enumerate(r["history"]):
+                    print(f"tour {t:4d} : {red:4d} rouges / {args.n - red:4d} bleus")
+            print(f"règle={args.rule} n={args.n} graine={s} convergé={r['converged']} "
+                  f"tours={r['rounds']} gagnant={r['winner']} rouges au départ={r['init_red']} "
+                  f"gain moyen={r['mean_gain']:.3f}")
+    if args.seeds > 1:
+        res = summarize(results)
+        print(f"règle={args.rule} n={args.n} graines={args.seed}..{args.seed + args.seeds - 1} "
+              f"max={args.max_rounds}")
+        for k, v in res.items():
+            print(f"  {k} : {v:.1f}" if isinstance(v, float) else f"  {k} : {v}")
+    return results
+
+
+if __name__ == "__main__":
+    main()
