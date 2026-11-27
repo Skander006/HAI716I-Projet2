@@ -74,5 +74,16 @@ Clés du résultat :
 ```python
 {"converged": bool, "rounds": int, "winner": "R" / "B" / None,
  "init_red": int, "final_red": int, "mean_gain": float,
- "history": [nombre de rouges au départ, puis après chaque tour]}
+ "history": [nombre de rouges au départ, puis après chaque tour],
+ "colors": "RRBRB..." (couleur finale de chaque agent, dans l'ordre)}
 ```
+
+Détails du moteur pour l'étape 3 :
+
+- **Têtus** : `round(stubborn * n)` agents tirés au hasard portent `stubborn_color` et ne changent jamais
+  (le moteur ignore la règle pour eux, `agent.stubborn = True`).
+- **Mémoire** : avec `mem_choices`, chaque agent tire sa longueur de mémoire dans la liste.
+- **Voisinage** : tore √N × √N (N carré parfait), 4 voisins ; chaque agent est apparié à un voisin libre
+  tiré au hasard, sinon il ne joue pas ce tour.
+- **Gains asymétriques** : `round(asym * n)` agents préfèrent le rouge, les autres le bleu ;
+  accord sur sa couleur préférée = `asym_high`, autre accord = 1, désaccord = -1.
