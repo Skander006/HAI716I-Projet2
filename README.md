@@ -22,11 +22,13 @@ Les hypothèses, expérimentations, résultats et difficultés sont détaillés 
 
 ```text
 HAI716I-Projet2/
-├── engine/              # Moteur et tournoi
-├── strategies_base/     # Stratégies
-├── tests/               # Tests automatiques
-├── journaux/            # Journaux et captures
-├── main.py              # Exécution des expériences
+├── partie1/                 # Partie 1 : dilemme du prisonnier itéré
+│   ├── engine/              # Moteur et tournoi
+│   ├── strategies_base/     # Stratégies
+│   ├── tests/               # Tests automatiques
+│   ├── journaux/            # Journaux et captures
+│   └── main.py              # Exécution des expériences
+├── partie2/                 # Partie 2 : jeu du tee-shirt (sujet B)
 └── README.md
 ```
 
@@ -44,6 +46,7 @@ cd HAI716I-Projet2
 ### Lancer les tournois
 
 ```bash
+cd partie1
 python main.py
 ```
 
@@ -60,6 +63,7 @@ Cette commande relance les tournois et expériences des trois étapes :
 
 ```bash
 python -m pip install pytest
+cd partie1
 python -m pytest
 ```
 
@@ -93,13 +97,13 @@ Chaque journal présente les contributions personnelles, les hypothèses, les te
 
 **Skander SAAFI**
 
-- [Journal Markdown](journaux/journal_skander_saafi/journal_skander_saafi.md)
-- [Journal PDF](journaux/journal_skander_saafi/journal_skander_saafi.pdf)
+- [Journal Markdown](partie1/journaux/journal_skander_saafi/journal_skander_saafi.md)
+- [Journal PDF](partie1/journaux/journal_skander_saafi/journal_skander_saafi.pdf)
 
 **Abdellah DORBANE**
 
-- [Journal Markdown](journaux/journal_abdellah_dorbane/journal_abdellah_dorbane.md)
-- [Journal PDF](journaux/journal_abdellah_dorbane/journal_abdellah_dorbane.pdf)
+- [Journal Markdown](partie1/journaux/journal_abdellah_dorbane/journal_abdellah_dorbane.md)
+- [Journal PDF](partie1/journaux/journal_abdellah_dorbane/journal_abdellah_dorbane.pdf)
 
 Les captures d'écran sont disponibles dans les dossiers des journaux.
 
