@@ -73,3 +73,16 @@ Ces premiers résultats sont cohérents avec nos hypothèses, mais une seule gra
 
 **Voici une capture d'écran des résultats :**
 ![capture_resultats_premiere_etape.png](capture_resultats_premiere_etape.png)
+
+### 5. Etape 2 - Nouvelles règles
+
+#### 5.1. Hypothèses
+Pour cette deuxième étape, j'ai choisi d'implémenter trois nouvelles règles afin d'étudier différentes manières d'adapter le comportement des agents.
+
+- **Probabilistic Imitation (PI) :** en cas de désaccord, l'agent adopte la couleur de son partenaire avec une probabilité de 50 %. Je pense que cette règle permettra une adaptation rapide, mais que son caractère aléatoire pourra provoquer des fluctuations et ralentir la convergence, notamment dans les grandes populations.
+- **Weighted Majority (WM) :** cette règle accorde davantage d'importance aux observations récentes qu'aux anciennes. Je suppose qu'elle permettra aux agents de s'adapter plus rapidement aux changements de la population que Simple Majority. Cependant, cette sensibilité aux interactions récentes pourrait également rendre les décisions moins stables.
+- **Win Stay Lose Shift (WSLS) :** l'agent conserve sa couleur lorsqu'il obtient un gain positif et change de couleur en cas de perte. Je pense que cette règle risque de ne pas atteindre le consensus. En effet, lorsque deux agents de couleurs différentes changent simultanément de couleur, ils échangent simplement leurs couleurs sans modifier la répartition globale de la population.
+
+Globalement, je m'attends à ce que Weighted Majority présente le meilleur compromis entre rapidité et fiabilité de convergence parmi ces trois nouvelles règles. Probabilistic Imitation pourrait présenter des résultats plus variables selon les graines, tandis que Win Stay Lose Shift pourrait rester bloquée dans un état sans consensus.
+
+#### 5.2. Implémentation
