@@ -30,3 +30,9 @@ Le développement est organisé sur deux branches Git distinctes : `moteur` et `
 
 La mise à jour synchrone permet d'éviter que l'ordre d'exécution des agents influence directement leurs décisions. Les graines sont fixées afin de garantir la reproductibilité des expériences.
 Les comparaisons porteront notamment sur le taux de convergence, le nombre de tours nécessaires pour atteindre un consensus et la couleur finale. Une comparaison à longueur de mémoire identique sera également réalisée pour isoler l'influence des règles de décision.
+
+### 4. Etape 1 - Le jeu de base
+#### 4.1. Hypothèses
+Nous supposons que la règle Simple Majority favorise progressivement la couleur majoritaire dans la population. 
+La règle Highest Cumulative Reward devrait également favoriser la convergence en privilégiant la couleur ayant apporté le plus de gains. 
+En l'absence de préférence initiale, aucune couleur ne devrait être systématiquement avantagée. Et en fait ça me parait logique car on doit avoir une idée sur les préférences initiales sinon on aura pas le résultat attendu.
