@@ -49,10 +49,19 @@ def cumulative_reward(agent, rng, pay):
         return agent.color
 
 
+#Maintenant on passe aux nouvelles règles
+
+def probabilistic_imitation(agent, rng, pay):
+    if agent.memory:
+        if agent.memory[-1][2] < 0:
+            if rng.random() < 0.5:
+                return agent.memory[-1][1]
+    return agent.color
 
 
 RULES = {
     "keep": keep,
     "simple_majority" : simple_majority,
-    "cumulative_reward" : cumulative_reward
+    "cumulative_reward" : cumulative_reward,
+    "probabilistic_imitation" : probabilistic_imitation
          }
