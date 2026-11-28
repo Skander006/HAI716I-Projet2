@@ -31,9 +31,28 @@ def simple_majority(agent, rng, pay):
         return agent.color
 
 
+def cumulative_reward(agent, rng, pay):
+    red_gains = 0
+    blue_gains = 0
+    for item in agent.memory:
+        if item[0] == "R":
+            red_gains += item[2]
+        elif item[0] == "B":
+            blue_gains += item[2]
+        else:
+            raise ValueError("La couleur doit être soit R soit B")
+    if red_gains > blue_gains:
+        return "R"
+    elif red_gains < blue_gains:
+        return "B"
+    else:
+        return agent.color
+
+
 
 
 RULES = {
     "keep": keep,
     "simple_majority" : simple_majority,
+    "cumulative_reward" : cumulative_reward
          }
