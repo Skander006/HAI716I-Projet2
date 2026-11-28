@@ -36,3 +36,40 @@ Les comparaisons porteront notamment sur le taux de convergence, le nombre de to
 Nous supposons que la règle Simple Majority favorise progressivement la couleur majoritaire dans la population. 
 La règle Highest Cumulative Reward devrait également favoriser la convergence en privilégiant la couleur ayant apporté le plus de gains. 
 En l'absence de préférence initiale, aucune couleur ne devrait être systématiquement avantagée. Et en fait ça me parait logique car on doit avoir une idée sur les préférences initiales sinon on aura pas le résultat attendu.
+
+#### 4.2. Implémentation
+J'ai implémenté les règles Simple Majority (SM) et Highest Cumulative Reward (HCR) dans le fichier rules.py, en respectant l'interface commune. SM exploite les couleurs observées chez les partenaires, tandis que HCR exploite les gains cumulés associés à chaque couleur. 
+En cas d'égalité, l'agent conserve sa couleur actuelle. Et en cas de mémoire illimitée (très grande), le calcul reste possible.
+
+#### 4.3. Tests et difficultés
+J'ai réalisé des tests unitaires avec pytest afin de vérifier le comportement des deux règles, notamment dans les cas limites.
+La principale difficulté concernait la gestion de la mémoire illimitée (mem_len = None). J'ai résolu ce problème en exploitant directement le contenu de la mémoire, indépendamment de sa capacité.
+Les tests unitaires ont permis de valider les deux implémentations avant leur utilisation dans les simulations.
+**Voici une capture d'ecran des tests effectués :**
+![capture_tests_regles_de_base.png](capture_tests_regles_de_base.png)
+Les 12 tests unitaires (6 par règle) ont tous été validés en 0,07 seconde, couvrant les comportements attendus et les cas limites.
+
+#### 4.4. Résultats expérimentaux
+Afin d'étudier le comportement des deux règles implémentées, j'ai réalisé quatre simulations avec une population de 50 agents, une graine aléatoire fixée à 42 et un nombre maximal de 2 000 tours. 
+Pour chaque règle, j'ai testé deux configurations : une mémoire illimitée et une mémoire limitée aux 10 dernières interactions.
+La population initiale était composée de 32 agents rouges (64 %) et de
+18 agents bleus (36 %).
+
+##### Résultats obtenus
+| Règle | Mémoire | Consensus | Tours | Gagnant | Gain moyen |
+|---|---|---|---:|---|---:|
+| SM | Illimitée | Oui | 13 | Rouge | 0,323 |
+| HCR | Illimitée | Oui | 13 | Rouge | 0,323 |
+| SM | 10 | Oui | 13 | Rouge | 0,329 |
+| HCR | 10 | Oui | 13 | Rouge | 0,329 |
+
+##### Analyse et interprétation
+Dans les quatre configurations, les agents atteignent un consensus après seulement 13 tours. La couleur rouge, initialement majoritaire dans la population, devient la couleur commune à tous les agents. Ce résultat est cohérent avec notre hypothèse initiale.
+J'ai également constaté que les règles SM et HCR produisent des résultats identiques lorsqu'elles utilisent la même longueur de mémoire. Cette observation s'explique par la symétrie des récompenses (+1 en cas d'accord et -1 en cas de désaccord). En effet, la différence entre les gains cumulés des deux couleurs correspond à la différence entre leurs nombres d'observations chez les partenaires. 
+Concernant l'influence de la mémoire, sa limitation à 10 observations ne modifie ni le temps de convergence ni la couleur gagnante. Cependant, le gain moyen calculé par le moteur passe de 0,323 à 0,329, soit une augmentation d'environ 1,86 %. Cette différence doit être interprétée avec prudence, notamment en vérifiant la méthode de calcul du gain moyen.
+
+##### Limites et perspectives
+Ces premiers résultats sont cohérents avec nos hypothèses, mais une seule graine aléatoire ne permet pas de conclure sur la fiabilité générale des règles. Il sera donc nécessaire de multiplier les simulations avec différentes graines et tailles de population afin d'évaluer leur taux de convergence, leur rapidité et l'influence de la répartition initiale des couleurs.
+
+**Voici une capture d'écran des résultats :**
+![capture_resultats_premiere_etape.png](capture_resultats_premiere_etape.png)
