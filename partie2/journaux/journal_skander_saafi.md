@@ -9,10 +9,15 @@ L'objectif de ce projet est d'étudier l'émergence d'une convention collective 
 Nous cherchons à comparer différentes règles de mise à jour selon leur capacité à atteindre un consensus, leur vitesse de convergence et leur résistance aux modifications de l'environnement.
 
 ### 2. Organisation du travail
-Nous avons réparti le projet en deux parties indépendantes, reliées par une interface commune définie dans le fichier `INTERFACE.md`.
-Mon binôme est responsable du moteur de simulation, de la formation des paires, du calcul des gains ainsi que des modifications liées au voisinage et aux gains asymétriques.
-Je suis responsable des règles de décision, de leurs tests, des modifications liées aux agents têtus et à la mémoire, ainsi que de la comparaison expérimentale des différentes règles.
-Le développement est organisé sur deux branches Git distinctes : `moteur` et `regles`.
+Nous avons initialement réparti le projet en deux parties indépendantes, reliées par une interface commune définie dans le fichier `INTERFACE.md`.
+Mon binôme était principalement responsable du moteur de simulation, de la formation des paires et du calcul des gains. J'étais principalement responsable des règles de décision, de leurs tests et des expérimentations comparatives.
+Au cours du développement, cette répartition a évolué. J'ai également pris en charge les quatre modifications expérimentales : les agents têtus, la mémoire, le voisinage et les gains asymétriques, ainsi que les tests associés, l'analyse des résultats et la génération des graphiques.
+Le développement a été organisé sur deux branches Git distinctes, `moteur` et `regles`, progressivement fusionnées dans la branche `main`.
+
+#### 2.1. Chronologie du développement
+Le développement a été réalisé progressivement, avec des commits réguliers permettant de conserver une trace des implémentations, des tests, des hypothèses et des expérimentations.
+Les hypothèses relatives aux quatre modifications ont été rédigées avant le lancement des expériences correspondantes. L'historique Git permet de retrouver les différentes étapes de cette démarche.
+
 
 ### 3. Protocole expérimental initial
 | Paramètre | Valeur |
@@ -33,9 +38,9 @@ Les comparaisons porteront notamment sur le taux de convergence, le nombre de to
 
 ### 4. Etape 1 - Le jeu de base
 #### 4.1. Hypothèses
-Nous supposons que la règle Simple Majority favorise progressivement la couleur majoritaire dans la population. 
-La règle Highest Cumulative Reward devrait également favoriser la convergence en privilégiant la couleur ayant apporté le plus de gains. 
-En l'absence de préférence initiale, aucune couleur ne devrait être systématiquement avantagée. Et en fait ça me parait logique car on doit avoir une idée sur les préférences initiales sinon on aura pas le résultat attendu.
+Je suppose que la règle Simple Majority favorise progressivement la couleur majoritaire dans la population.
+La règle Highest Cumulative Reward devrait également favoriser la convergence en privilégiant la couleur ayant apporté le plus de gains.
+En l'absence de préférences individuelles et avec des gains symétriques, aucune couleur ne devrait être systématiquement avantagée. La répartition initiale des couleurs et les interactions aléatoires pourraient cependant influencer la couleur du consensus final.
 
 #### 4.2. Implémentation
 J'ai implémenté les règles Simple Majority (SM) et Highest Cumulative Reward (HCR) dans le fichier rules.py, en respectant l'interface commune. SM exploite les couleurs observées chez les partenaires, tandis que HCR exploite les gains cumulés associés à chaque couleur. 
@@ -74,6 +79,15 @@ Ces premiers résultats sont cohérents avec nos hypothèses, mais une seule gra
 **Voici une capture d'écran des résultats :**
 ![capture_resultats_premiere_etape.png](capture_resultats_premiere_etape.png)
 
+##### Reproduction des résultats
+Les quatre simulations peuvent être reproduites depuis le dossier `partie2` avec les commandes suivantes :
+
+```bash
+python engine.py --rule simple_majority --n 50 --seed 42 --max-rounds 2000
+python engine.py --rule cumulative_reward --n 50 --seed 42 --max-rounds 2000
+python engine.py --rule simple_majority --n 50 --seed 42 --max-rounds 2000 --mem-len 10
+python engine.py --rule cumulative_reward --n 50 --seed 42 --max-rounds 2000 --mem-len 10
+```
 ### 5. Etape 2 - Nouvelles règles
 
 #### 5.1. Hypothèses
@@ -94,6 +108,17 @@ J'ai implémenté trois nouvelles règles dans le fichier `rules.py` :
 
 Les trois règles respectent l'interface commune et utilisent uniquement les informations locales disponibles pour chaque agent.
 
+##### Origine et inspiration des règles
+
+| Règle | Origine ou inspiration |
+|---|---|
+| SM | Règle majoritaire présentée dans le cours 5 sur la communication et la coopération entre agents. |
+| HCR | Règle de la plus forte récompense cumulée présentée dans le cours 5. |
+| PI | Adaptation du principe d'imitation probabiliste issu de l'apprentissage social. |
+| WM | Adaptation de Simple Majority avec une pondération exponentielle des observations favorisant les plus récentes. |
+| WSLS | Stratégie Win-Stay Lose-Shift issue de la théorie des jeux, adaptée au jeu du tee-shirt. |
+
+Les trois nouvelles règles permettent d'étudier respectivement l'influence du hasard, de l'ancienneté des observations et de la dernière récompense sur la coordination collective.
 #### 5.3. Tests et difficultés
 J'ai réalisé des tests unitaires pour vérifier les comportements attendus des nouvelles règles ainsi que leurs cas limites.
 Pour PI, la principale difficulté concernait la reproductibilité des décisions aléatoires. J'ai utilisé différentes graines pour tester l'imitation et la conservation de la couleur après une défaite.
@@ -188,6 +213,20 @@ Cette observation est cohérente avec la symétrie des gains et l'initialisation
 
 Les expérimentations confirment la majorité de mes hypothèses.
 Le résultat le plus intéressant concerne WM, qui améliore simultanément la vitesse et la régularité de convergence, sans diminution du taux de réussite observé.
+
+##### Dispersion des temps de convergence
+
+| Population | SM | HCR | PI | WM |
+|---|---:|---:|---:|---:|
+| 10 | 6,79 | 6,79 | 15,12 | 4,27 |
+| 50 | 7,27 | 7,27 | 137,76 | 4,14 |
+| 100 | 7,28 | 7,28 | 179,12 | 4,87 |
+| 200 | 6,99 | 6,99 | 351,03 | 4,49 |
+| 500 | 7,02 | 7,02 | 474,79 | 4,75 |
+
+Les écarts-types sont calculés uniquement sur les simulations ayant atteint un consensus.
+WM présente les écarts-types les plus faibles pour toutes les tailles de population étudiées. Elle offre donc une convergence non seulement plus rapide, mais également plus régulière.
+À l'inverse, PI présente une dispersion importante, qui augmente avec la taille de la population.
 
 ### 6. Modification de l'environnement
 
@@ -560,3 +599,35 @@ Cette expérience montre que la rapidité de convergence ne suffit pas pour éva
 L'expérience utilise une population fixe de 100 agents et une récompense préférentielle fixée à +2. D'autres tailles de population et valeurs de récompense pourraient être étudiées.
 L'augmentation du gain moyen doit être interprétée avec prudence, puisque le gain maximal est plus élevé dans l'environnement asymétrique.
 Enfin, la satisfaction individuelle est mesurée uniquement à la fin de la simulation et ne représente pas nécessairement la satisfaction des agents pendant toute son exécution.
+
+### 7. Bilan général
+
+#### 7.1 Comparaison globale des règles
+Les 14 500 simulations réalisées ont permis d'étudier le comportement de cinq règles de décision dans différents environnements.
+La règle Weighted Majority (WM) apparaît comme la plus performante dans l'environnement initial. Elle atteint systématiquement un consensus et présente les temps de convergence les plus faibles parmi les règles étudiées.
+Les règles Simple Majority (SM) et Highest Cumulative Reward (HCR) présentent des résultats identiques lorsque les gains sont symétriques.
+La règle Probabilistic Imitation (PI) permet généralement d'atteindre un consensus, mais nécessite davantage de tours, particulièrement lorsque la population augmente.
+Enfin, la règle Win-Stay Lose-Shift (WSLS) ne permet pas d'atteindre un consensus dans les configurations initiales étudiées, car les agents de couleurs différentes échangent leurs couleurs sans modifier leur répartition globale.
+
+#### 7.2 Influence des modifications
+L'introduction d'agents têtus montre qu'une minorité peut orienter le comportement collectif. Avec 15 % d'agents têtus bleus, toutes les règles atteignent systématiquement un consensus bleu dans nos expériences.
+L'étude de la mémoire montre qu'une mémoire plus importante n'améliore pas nécessairement la convergence. Une mémoire intermédiaire constitue un meilleur compromis pour certaines règles.
+L'introduction d'un voisinage spatial ralentit la convergence et peut empêcher l'apparition d'un consensus global. Les interactions locales limitent la diffusion de l'information dans la population.
+Enfin, les gains asymétriques permettent de distinguer HCR des autres règles. Lorsque 90 % des agents préfèrent le rouge, HCR atteint un consensus rouge dans 94 % des simulations, avec une satisfaction moyenne des préférences individuelles de 85,2 %.
+
+#### 7.3 Limites des expérimentations
+Les résultats dépendent des paramètres sélectionnés, notamment de la taille des populations, des longueurs de mémoire, des gains et de la limite de 2 000 tours.
+L'utilisation de 100 graines par configuration permet de réduire l'influence du hasard, mais ne garantit pas que les résultats soient généralisables à toutes les situations.
+Les modifications ont été étudiées séparément. Il serait intéressant d'analyser leurs interactions, par exemple en combinant les agents têtus avec un voisinage spatial.
+Enfin, les temps moyens de convergence sont calculés uniquement sur les simulations ayant atteint un consensus. Ils doivent donc être interprétés conjointement avec les taux de convergence.
+
+#### 7.4 Difficultés rencontrées et apprentissages
+Ce projet m'a permis de mieux comprendre les mécanismes de coordination dans les systèmes multi-agents.
+L'une des principales difficultés a été de distinguer les comportements individuels des comportements émergents à l'échelle de la population. Une règle apparemment pertinente localement ne garantit pas nécessairement une coordination globale, comme le montre WSLS.
+La mise en place de tests unitaires, de graines reproductibles et de scripts d'expérimentation a également permis de renforcer la fiabilité et la reproductibilité des résultats.
+
+### 8. Conclusion
+L'objectif de ce projet était d'étudier comment une population d'agents autonomes peut parvenir à une coordination collective sans chef ni connaissance globale de son environnement.
+Les expérimentations montrent qu'un consensus peut émerger à partir de règles individuelles simples. Cependant, son apparition dépend fortement de la stratégie utilisée, de la mémoire des agents, de la structure des interactions et des préférences individuelles.
+Il n'existe donc pas de règle universellement optimale. Weighted Majority se distingue par sa rapidité dans l'environnement initial, tandis que Highest Cumulative Reward présente un intérêt particulier lorsque les agents possèdent des préférences individuelles.
+Ce projet met ainsi en évidence l'importance des interactions locales dans l'émergence de comportements collectifs et illustre les possibilités ainsi que les limites de l'auto-organisation dans les systèmes multi-agents.
