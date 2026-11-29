@@ -58,10 +58,31 @@ def probabilistic_imitation(agent, rng, pay):
                 return agent.memory[-1][1]
     return agent.color
 
+def weighted_majority(agent, rng, pay):
+    red_score = 0
+    blue_score = 0
+
+    for k, item in enumerate(reversed(agent.memory)):
+        weight = 0.7 ** k
+
+        if item[1] == "R":
+            red_score += weight
+        elif item[1] == "B":
+            blue_score += weight
+        else:
+            raise ValueError("La couleur doit être soit R soit B")
+
+    if red_score > blue_score:
+        return "R"
+    elif red_score < blue_score:
+        return "B"
+    else:
+        return agent.color
 
 RULES = {
     "keep": keep,
     "simple_majority" : simple_majority,
     "cumulative_reward" : cumulative_reward,
-    "probabilistic_imitation" : probabilistic_imitation
+    "probabilistic_imitation" : probabilistic_imitation,
+    "weighted_majority" : weighted_majority
          }
