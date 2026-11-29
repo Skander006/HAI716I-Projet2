@@ -30,14 +30,17 @@ def consensus(agents):
     return len({a.color for a in agents}) == 1
 
 
-def simulate(rule, n, seed, max_rounds=2000, mem_len=None, stubborn=0.0, stubborn_color="B",
-             mem_choices=None, reset=0.0, grid=False, asym=0.0, asym_high=2.0):
-    if stubborn or mem_choices or grid or asym:
-        raise NotImplementedError("modifications de l'étape 3 pas encore écrites")
+def simulate(rule, n, seed, max_rounds=2000, mem_len=None, stubborn=0.0, stubborn_color="B",mem_choices=None, reset=0.0, grid=False, asym=0.0, asym_high=2.0):
     decide = rules.RULES[rule] if isinstance(rule, str) else rule
     rng = random.Random(seed)
     pay = Payoff()
     agents = [Agent(i, rng.choice("RB"), mem_len) for i in range(n)]
+    if stubborn > 0:
+        stubborn_count = int(n * stubborn)
+    stubborn_agents = rng.sample(agents, stubborn_count)
+    for agent in stubborn_agents:
+        agent.stubborn = True
+        agent.color = stubborn_color
     init_red = sum(a.color == "R" for a in agents)
     history = [init_red]
     total_gain = 0
@@ -51,7 +54,7 @@ def simulate(rule, n, seed, max_rounds=2000, mem_len=None, stubborn=0.0, stubbor
                 rules.remember(me, (me.color, other.color, gain))
                 total_gain += gain
                 plays += 1
-        new_colors = [decide(a, rng, pay) for a in agents]
+        new_colors = [a.color if a.stubborn else decide(a, rng, pay) for a in agents]
         for a, c in zip(agents, new_colors):
             a.color = c
             rules.maybe_reset(a, rng, reset)
