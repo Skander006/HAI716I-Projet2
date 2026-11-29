@@ -180,10 +180,55 @@ def run_grid_experiment():
     print(f"Résultats enregistrés dans : {output_file}")
 
 
+def run_asymmetric_experiment():
+    OUTPUT_DIR_MODIF.mkdir(parents=True, exist_ok=True)
+    output_file = OUTPUT_DIR_MODIF / "assymetric.csv"
+    n = 100
+    proportions = [0.0, 0.5, 0.6, 0.7, 0.8, 0.9]
+    fields = ["rule", "n", "seed", "asym", "asym_high", "mem_len", "converged", "rounds", "winner", "init_red", "final_red", "mean_gain", "preference_satisfaction"]
+    total = len(RULE_NAMES)* len(proportions)* len(SEEDS)
+    completed = 0
+    start_time = time.time()
+    with open(output_file, "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=fields)
+        writer.writeheader()
+        for rule_name in RULE_NAMES:
+            print(f"\nRègle : {rule_name}")
+            for proportion in proportions:
+                for seed in SEEDS:
+                    result = simulate(rule=RULES[rule_name], n=n, seed=seed, max_rounds=MAX_ROUNDS, mem_len=MEM_LEN, asym=proportion, asym_high=2.0)
+                    writer.writerow({
+                        "rule": rule_name,
+                        "n": n,
+                        "seed": seed,
+                        "asym": proportion,
+                        "asym_high": 2.0,
+                        "mem_len": MEM_LEN,
+                        "converged": result["converged"],
+                        "rounds": result["rounds"],
+                        "winner": result["winner"],
+                        "init_red": result["init_red"],
+                        "final_red": result["final_red"],
+                        "mean_gain": result["mean_gain"],
+                        "preference_satisfaction":
+                            result["preference_satisfaction"]
+                    })
+                    file.flush()
+                    completed += 1
+                    if completed % 10 == 0:
+                        progress = completed / total * 100
+                        print(f"Progression : " f"{completed}/{total} " f"({progress:.2f} %)")
+                print(f"Proportion {proportion} : terminée")
+    elapsed = time.time() - start_time
+    print("\nExpérimentations terminées !")
+    print(f"Nombre de simulations : {completed}")
+    print(f"Durée totale : {elapsed:.2f} secondes")
+    print(f"Résultats enregistrés dans : {output_file}")
+
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--experiment", choices=["comparison", "stubborn", "memory", "grid"], default="comparison")
+    parser.add_argument("--experiment", choices=["comparison", "stubborn", "memory", "grid", "assymetric"], default="comparison")
     args = parser.parse_args()
 
     if args.experiment == "comparison":
@@ -194,3 +239,5 @@ if __name__ == "__main__":
         run_memory_experiment()
     elif args.experiment == "grid":
         run_grid_experiment()
+    elif args.experiment == "assymetric":
+        run_asymmetric_experiment()

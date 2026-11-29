@@ -126,6 +126,7 @@ Les résultats sont disponibles dans :`results/regles/comparison.csv`.
 Commande utilisée : `python exp_regles.py --experiment comparison`
 
 ![capture_terminal_simulation_regles.png](capture_terminal_simulation_regles.png)
+![capture_simulation_regles.png](capture_simulation_regles.png)
 
 ##### 5.4.2 Taux de convergence
 Le premier critère étudié est la capacité de chaque règle à atteindre un consensus avant la limite de 2 000 tours.
@@ -224,7 +225,8 @@ L'expérience complète de 3500 simulations a été exécutée en 159,06 seconde
 Commande utilisée : `python exp_regles.py --experiment stubborn`
 Les résultats sont enregistrés dans : `results/regles/stubborn.csv`.
 
-![capyure_terminal_simulation_stubborn.png](capyure_terminal_simulation_stubborn.png)
+![capture_terminal_simulation_stubborn.png](capture_terminal_simulation_stubborn.png)
+![capture_simulation_stubborn.png](capture_simulation_stubborn.png)
 
 ##### 6.1.4 Résultats expérimentaux
 Le premier indicateur étudié est la probabilité d'atteindre un consensus bleu avant la limite de 2 000 tours.
@@ -327,6 +329,8 @@ Les autres paramètres restent constants afin d'isoler l'influence de la taille 
 L'expérience complète de 3500 simulations a été exécutée avec succès en 279,91 secondes.
 Commande utilisée : `python exp_regles.py --experiment memory`
 Les résultats sont enregistrés dans `results/modifications/memory.csv`.
+Voici une capture d'ecrans de quelques résultats sur le fichier `results/modifications/memory.csv` :
+![capture_resultats_simulation_memory.png](capture_resultats_simulation_memory.png)
 
 #### 6.2.4 Résultats expérimentaux
 **Taux de convergence**
@@ -460,3 +464,80 @@ Je suppose que l'introduction de préférences individuelles favorisera la coule
 Je m'attends à ce que SM et HCR ne soient plus équivalentes, contrairement aux expériences précédentes avec des gains symétriques.
 SM et WM devraient rester insensibles à cette modification, car leurs décisions reposent uniquement sur les couleurs observées. PI et WSLS devraient également conserver leur comportement, puisqu'elles distinguent uniquement les gains positifs et négatifs.
 Enfin, je suppose qu'une augmentation de la proportion d'agents préférant le rouge augmentera la probabilité d'un consensus rouge avec HCR.
+
+##### 6.4.2 Implémentation
+J'ai modifié la classe Payoff afin d'introduire des préférences individuelles. Un agent reçoit un gain de +2 lorsqu'il partage sa couleur préférée avec son partenaire, +1 lorsqu'il partage une couleur non préférée et -1 en cas de désaccord.
+Les préférences sont attribuées indépendamment des couleurs initiales grâce à un générateur aléatoire distinct. Ce choix permet de conserver les mêmes conditions aléatoires pour les interactions et les décisions.
+J'ai également ajouté un indicateur mesurant la proportion d'agents portant leur couleur préférée à la fin de la simulation.
+
+##### 6.4.3 Tests et difficultés
+Les premiers tests manuels, réalisés avec 100 agents et la graine 42, montrent que HCR passe de 19 à 17 tours lorsque 90 % des agents préfèrent le rouge. SM conserve exactement le même comportement avec 19 tours dans les deux configurations.
+![capture_premiers_tests_assymetric.png](capture_premiers_tests_assymetric.png)
+J'ai ajouté dix cas de tests unitaires permettant de vérifier les gains asymétriques, la reproductibilité, la satisfaction des préférences, la validation des paramètres et l'indépendance des règles insensibles à la valeur des gains.
+Une erreur d'importation de la classe Payoff dans le fichier de tests a provoqué trois échecs. Après correction, les 53 tests unitaires ont été validés en 0,90 seconde.
+![capture_tests_validés.png](capture_tests_validés.png)
+
+##### 6.4.4 Protocole expérimental
+- Population : 100 agents.
+- Règles : SM, HCR, PI, WM et WSLS.
+- Proportions préférant le rouge : 50 %, 60 %, 70 %, 80 % et 90 %.
+- Configuration de référence : gains symétriques.
+- Mémoire : 10 observations.
+- Graines : 0 à 99.
+- Nombre maximal de tours : 2000.
+- Appariement : aléatoire.
+- Nombre total de simulations : 3000.
+Commande utilisée : `python exp_regles.py --experiment assymetric`
+
+Les expérimentations ont duré 170,37 secondes. Les résultats sont enregistrés dans results/modifications/assymetric.csv.
+
+![capture_terminal_assymetric.png](capture_terminal_assymetric.png)
+
+Voici une capture d'ecran de quelques résultats disponibles sur le fichier `results/modifications/assymetric.csv` :
+![capture_comparaisons_assymetric.png](capture_comparaisons_assymetric.png)
+
+##### 6.4.5 Résultats
+Probabilité d'obtenir un consensus rouge :
+
+| Préférence rouge | SM | HCR | PI | WM | WSLS |
+|---|---:|---:|---:|---:|---:|
+| Symétrique | 59 % | 59 % | 62 % | 54 % | 0 % |
+| 50 % | 59 % | 57 % | 62 % | 54 % | 0 % |
+| 60 % | 59 % | 73 % | 62 % | 54 % | 0 % |
+| 70 % | 59 % | 79 % | 62 % | 54 % | 0 % |
+| 80 % | 59 % | 89 % | 62 % | 54 % | 0 % |
+| 90 % | 59 % | 94 % | 62 % | 54 % | 0 % |
+
+Nombre moyen de tours avant consensus, calculé uniquement sur les simulations ayant convergé :
+
+| Préférence rouge | SM | HCR | PI | WM |
+|---|---:|---:|---:|---:|
+| Symétrique | 22.69 | 22.69 | 259.83 | 16.36 |
+| 50 % | 22.69 | 25.85 | 259.83 | 16.36 |
+| 60 % | 22.69 | 23.80 | 259.83 | 16.36 |
+| 70 % | 22.69 | 22.99 | 259.83 | 16.36 |
+| 80 % | 22.69 | 21.52 | 259.83 | 16.36 |
+| 90 % | 22.69 | 19.09 | 259.83 | 16.36 |
+
+Toutes les règles atteignent un consensus dans 100 % des simulations, à l'exception de WSLS qui ne converge jamais dans les configurations étudiées.
+Avec 90 % d'agents préférant le rouge, les résultats concernant la satisfaction individuelle et le gain moyen sont les suivants :
+
+| Règle | Satisfaction | Gain moyen |
+|---|---:|---:|
+| SM | 57.2 % | 0.617 |
+| HCR | 85.2 % | 0.780 |
+| PI | 59.6 % | 0.634 |
+| WM | 53.2 % | 0.554 |
+| WSLS | 50.55 % | 0.258 |
+
+##### 6.4.6 Analyse et comparaison avec les hypothèses
+Les résultats confirment mes hypothèses. HCR est la seule règle dont les décisions sont influencées par les gains asymétriques. La fréquence des consensus rouges augmente de 57 % à 94 % lorsque la proportion d'agents préférant le rouge passe de 50 % à 90 %.
+L'équivalence entre SM et HCR disparaît, car HCR distingue désormais les accords selon leur récompense, tandis que SM considère uniquement les couleurs observées.
+Les quatre autres règles conservent, pour chaque graine, le même nombre de tours et le même nombre final d'agents rouges, indépendamment de la proportion étudiée. WSLS conserve notamment son incapacité à atteindre un consensus.
+WM reste la règle la plus rapide, mais HCR permet de mieux satisfaire les préférences individuelles. Avec 90 % d'agents préférant le rouge, HCR atteint une satisfaction moyenne de 85,2 %, contre seulement 53,2 % pour WM.
+Cette expérience montre que la rapidité de convergence ne suffit pas pour évaluer une règle de coordination. Il est également nécessaire de considérer les intérêts individuels des agents.
+
+##### 6.4.7 Limites
+L'expérience utilise une population fixe de 100 agents et une récompense préférentielle fixée à +2. D'autres tailles de population et valeurs de récompense pourraient être étudiées.
+L'augmentation du gain moyen doit être interprétée avec prudence, puisque le gain maximal est plus élevé dans l'environnement asymétrique.
+Enfin, la satisfaction individuelle est mesurée uniquement à la fin de la simulation et ne représente pas nécessairement la satisfaction des agents pendant toute son exécution.
