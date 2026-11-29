@@ -100,3 +100,86 @@ Pour PI, la principale difficulté concernait la reproductibilité des décision
 Pour WM, j'ai vérifié que les observations récentes pouvaient l'emporter sur une majorité d'observations anciennes.
 Enfin, les tests de WSLS permettent de vérifier le comportement déterministe de la règle en cas de victoire ou de défaite.
 
+### 5.4 Expérimentations et comparaison des règles
+
+#### 5.4.1 Protocole expérimental
+Afin d'évaluer les performances des nouvelles règles et de les comparer aux règles étudiées en cours, j'ai développé le script`exp_regles.py`, permettant d'automatiser les simulations et d'enregistrer leurs résultats dans un fichier CSV.
+Les paramètres expérimentaux retenus sont les suivants :
+
+| Paramètre | Valeur |
+|---|---|
+| Nombre de règles | 5 |
+| Tailles de population | 10, 50, 100, 200, 500 |
+| Nombre de graines par configuration | 100 |
+| Graines | 0 à 99 |
+| Nombre maximal de tours | 2 000 |
+| Taille de mémoire | 10 |
+| Gain en cas d'accord | +1 |
+| Gain en cas de désaccord | -1 |
+| Probabilité d'imitation (PI) | 0,5 |
+| Facteur de décroissance (WM) | 0,7 |
+
+J'ai choisi une taille de mémoire identique pour toutes les règles afin de limiter les différences de comportement liées à ce paramètre et de rendre la comparaison plus équitable.
+Avant de lancer l'expérience complète, j'ai effectué un premier test sur 30 simulations, avec des populations de 10 et 50 agents et trois graines différentes. Cette étape m'a permis de vérifier le bon fonctionnement du script et l'enregistrement des résultats.
+L'expérience complète représente 2 500 simulations, exécutées en 324,07 secondes.
+Les résultats sont disponibles dans :`results/regles/comparison.csv`.
+Commande utilisée : `python exp_regles.py`
+
+![capture_terminal_simulation_regles.png](capture_terminal_simulation_regles.png)
+
+#### 5.4.2 Taux de convergence
+Le premier critère étudié est la capacité de chaque règle à atteindre un consensus avant la limite de 2 000 tours.
+
+| Règle | Consensus atteints | Échecs | Taux de convergence |
+|---|---:|---:|---:|
+| SM | 500 | 0 | 100 % |
+| HCR | 500 | 0 | 100 % |
+| PI | 482 | 18 | 96,4 % |
+| WM | 500 | 0 | 100 % |
+| WSLS | 0 | 500 | 0 % |
+
+Les règles SM, HCR et WM atteignent systématiquement un consensus dans les configurations étudiées.
+PI présente également un taux de convergence élevé. Cependant, les 18 échecs observés concernent exclusivement les populations de 500 agents, ce qui montre une difficulté de passage à l'échelle.
+Enfin, WSLS n'atteint aucun consensus malgré les 2 000 tours autorisés pour chaque simulation.
+
+#### 5.4.3 Vitesse de convergence
+Le deuxième critère étudié est le nombre moyen de tours nécessaires pour atteindre un consensus.
+
+| Population | SM | HCR | PI | WM |
+|---|---:|---:|---:|---:|
+| 10 | 10,07 | 10,07 | 19,53 | 8,58 |
+| 50 | 18,60 | 18,60 | 145,99 | 14,07 |
+| 100 | 22,69 | 22,69 | 259,83 | 16,36 |
+| 200 | 24,90 | 24,90 | 528,77 | 18,40 |
+| 500 | 27,90 | 27,90 | 969,60 | 20,98 |
+
+Ces moyennes sont calculées uniquement sur les simulations ayant atteint un consensus. WSLS est donc exclue de ce tableau.
+On observe que l'augmentation de la taille de la population entraîne une augmentation du nombre moyen de tours pour toutes les règles capables de converger.
+Cependant, cette augmentation est beaucoup plus importante pour PI que pour les règles majoritaires.
+Pour une population de 500 agents, PI nécessite en moyenne 969,60 tours parmi les simulations réussies, contre seulement 20,98 tours pour WM.
+WM apparaît ainsi comme la règle la plus rapide dans toutes les configurations étudiées.
+
+#### 5.4.4 Étude des couleurs gagnantes
+J'ai également étudié la répartition des couleurs gagnantes afin de détecter une éventuelle préférence pour une couleur.
+
+| Règle | Victoires rouges | Victoires bleues | Échecs |
+|---|---:|---:|---:|
+| SM | 265 | 235 | 0 |
+| HCR | 265 | 235 | 0 |
+| PI | 245 | 237 | 18 |
+| WM | 254 | 246 | 0 |
+| WSLS | 0 | 0 | 500 |
+
+Les résultats ne montrent pas de préférence marquée pour une couleur particulière.
+Cette observation est cohérente avec la symétrie des gains et l'initialisation aléatoire des couleurs. Elle ne suffit cependant pas à démontrer statistiquement l'absence de biais.
+
+#### 5.4.5 Confrontation aux hypothèses initiales
+| Règle | Hypothèse initiale | Observation | Bilan |
+|---|---|---|---|
+| PI | Ralentissement pour les grandes populations | Temps de convergence élevé et 18 échecs | Confirmée |
+| WM | Convergence plus rapide | Meilleure vitesse pour toutes les populations | Confirmée |
+| WM | Risque d'une régularité moindre | Écarts-types inférieurs à SM/HCR | Non confirmée |
+| WSLS | Difficulté ou impossibilité de convergence | Aucun consensus atteint | Confirmée |
+
+Les expérimentations confirment la majorité de mes hypothèses.
+Le résultat le plus intéressant concerne WM, qui améliore simultanément la vitesse et la régularité de convergence, sans diminution du taux de réussite observé.
