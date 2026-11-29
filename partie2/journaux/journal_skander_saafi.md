@@ -123,7 +123,7 @@ J'ai choisi une taille de mémoire identique pour toutes les règles afin de lim
 Avant de lancer l'expérience complète, j'ai effectué un premier test sur 30 simulations, avec des populations de 10 et 50 agents et trois graines différentes. Cette étape m'a permis de vérifier le bon fonctionnement du script et l'enregistrement des résultats.
 L'expérience complète représente 2 500 simulations, exécutées en 324,07 secondes.
 Les résultats sont disponibles dans :`results/regles/comparison.csv`.
-Commande utilisée : `python exp_regles.py`
+Commande utilisée : `python exp_regles.py --experiment comparison`
 
 ![capture_terminal_simulation_regles.png](capture_terminal_simulation_regles.png)
 
@@ -199,3 +199,4 @@ Je suppose que :
 - WSLS pourrait désormais atteindre un consensus, car la présence d'agents têtus rompt l'invariant précédemment observé sur le nombre d'agents de chaque couleur.
 
 L'objectif est de vérifier ces hypothèses et d'évaluer l'influence de la proportion d'agents têtus sur les performances des différentes règles.
+

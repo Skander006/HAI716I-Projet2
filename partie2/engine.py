@@ -37,10 +37,10 @@ def simulate(rule, n, seed, max_rounds=2000, mem_len=None, stubborn=0.0, stubbor
     agents = [Agent(i, rng.choice("RB"), mem_len) for i in range(n)]
     if stubborn > 0:
         stubborn_count = int(n * stubborn)
-    stubborn_agents = rng.sample(agents, stubborn_count)
-    for agent in stubborn_agents:
-        agent.stubborn = True
-        agent.color = stubborn_color
+        stubborn_agents = rng.sample(agents, stubborn_count)
+        for agent in stubborn_agents:
+            agent.stubborn = True
+            agent.color = stubborn_color
     init_red = sum(a.color == "R" for a in agents)
     history = [init_red]
     total_gain = 0
