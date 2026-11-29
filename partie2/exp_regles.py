@@ -52,8 +52,8 @@ def run_comparison():
     print(f"Résultats enregistrés dans : {OUTPUT_FILE}")
 
 def run_stubborn_experiment():
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    output_file = OUTPUT_DIR / "stubborn.csv"
+    OUTPUT_DIR_MODIF.mkdir(parents=True, exist_ok=True)
+    output_file = OUTPUT_DIR_MODIF / "stubborn.csv"
     n = 100
     proportions = [0, 0.01, 0.02, 0.05, 0.10, 0.15, 0.20]
     fields = ["rule", "n", "seed", "stubborn", "mem_len", "converged", "rounds", "winner", "init_red", "final_red", "final_blue_ratio", "mean_gain"]

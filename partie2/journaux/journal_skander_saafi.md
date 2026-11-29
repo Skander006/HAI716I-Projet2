@@ -308,3 +308,72 @@ Je m'attends à ce que SM et HCR soient davantage influencées par la taille de 
 Avec une mémoire de taille 1, SM, HCR et WM devraient se comporter comme WSLS. PI et WSLS devraient rester insensibles à cette modification, car elles utilisent uniquement la dernière interaction.
 L'objectif est de déterminer si une taille de mémoire intermédiaire offre un meilleur compromis entre rapidité et fiabilité de convergence.
 
+#### 6.2.2 Implémentation et protocole expérimental
+J'ai développé la fonction `run_memory_experiment()` dans `exp_regles.py` afin d'étudier l'influence de la capacité de mémoire sur les cinq règles de décision.
+Le paramètre `mem_len` permet de limiter le nombre d'observations conservées par chaque agent. La valeur `None` correspond à une mémoire illimitée.
+
+| Paramètre | Valeur |
+|---|---|
+| Population | 100 agents |
+| Tailles de mémoire | 1, 2, 5, 10, 20, 50, illimitée |
+| Graines | 0 à 99 |
+| Maximum de tours | 2 000 |
+| Règles | SM, HCR, PI, WM, WSLS |
+| Nombre de simulations | 3 500 |
+
+Les autres paramètres restent constants afin d'isoler l'influence de la taille de mémoire.
+
+#### 6.2.3 Exécution
+L'expérience complète de 3500 simulations a été exécutée avec succès en 279,91 secondes.
+Commande utilisée : `python exp_regles.py --experiment memory`
+Les résultats sont enregistrés dans `results/modifications/memory.csv`.
+
+#### 6.2.4 Résultats expérimentaux
+**Taux de convergence**
+
+| Mémoire | SM | HCR | PI | WM | WSLS |
+|---|---:|---:|---:|---:|---:|
+| 1 | 0 % | 0 % | 100 % | 0 % | 0 % |
+| 2 | 100 % | 100 % | 100 % | 0 % | 0 % |
+| 5 | 100 % | 100 % | 100 % | 100 % | 0 % |
+| 10 | 100 % | 100 % | 100 % | 100 % | 0 % |
+| 20 | 100 % | 100 % | 100 % | 100 % | 0 % |
+| 50 | 100 % | 100 % | 100 % | 100 % | 0 % |
+| Illimitée | 100 % | 100 % | 100 % | 100 % | 0 % |
+
+**Nombre moyen de tours avant consensus**
+
+| Mémoire | SM/HCR | PI | WM | WSLS |
+|---|---:|---:|---:|---:|
+| 1 | - | 259,83 | - | - |
+| 2 | 19,40 | 259,83 | - | - |
+| 5 | 18,50 | 259,83 | 16,97 | - |
+| 10 | 22,69 | 259,83 | 16,36 | - |
+| 20 | 24,67 | 259,83 | 16,49 | - |
+| 50 | 25,98 | 259,83 | 16,49 | - |
+| Illimitée | 26,06 | 259,83 | 16,49 | - |
+
+Les moyennes sont calculées uniquement sur les simulations ayant atteint un consensus.
+
+#### 6.2.5 Analyse et interprétation
+**Simple Majority et Highest Cumulative Reward**
+Les deux règles produisent des résultats identiques pour toutes les tailles de mémoire étudiées.
+Avec une mémoire de taille 1, elles reproduisent le comportement de WSLS : les agents copient la couleur de leur partenaire sans modifier la proportion globale des couleurs.
+À partir d'une mémoire de taille 2, toutes les simulations atteignent un consensus. La meilleure performance est obtenue avec une mémoire de taille 5, avec 18,50 tours en moyenne.
+Au-delà, le temps de convergence augmente progressivement jusqu'à 26,06 tours avec une mémoire illimitée. Cela peut s'expliquer par la conservation d'observations anciennes qui ralentissent l'adaptation des agents.
+
+**Weighted Majority**
+WM présente un résultat inattendu : aucune simulation ne converge avec une mémoire de taille 2.
+En effet, l'observation récente possède un poids de 1, contre 0,7 pour l'observation précédente. La dernière observation l'emporte donc systématiquement, ce qui reproduit le comportement de WSLS.
+Pour les tailles testées à partir de 5, toutes les simulations convergent. La meilleure performance est obtenue avec une mémoire de taille 10, avec 16,36 tours en moyenne.
+Au-delà, les performances restent quasiment constantes, ce qui confirme que la pondération décroissante limite l'influence des observations anciennes.
+
+**Probabilistic Imitation et Win Stay Lose Shift**
+Les résultats de PI sont strictement identiques pour toutes les tailles de mémoire : 100 % de convergence et 259,83 tours en moyenne. WSLS ne converge dans aucune des configurations étudiées.
+Ces résultats confirment que ces deux règles sont indépendantes de la capacité de mémoire dans notre protocole, puisqu'elles exploitent uniquement la dernière interaction.
+
+##### 6.2.6 Confrontation aux hypothèses
+Les hypothèses initiales sont globalement confirmées. Cependant, une mémoire très courte ne favorise pas nécessairement la convergence. Elle peut au contraire empêcher complètement l'apparition d'un consensus.
+Le comportement de WM avec une mémoire de taille 2 constitue le principal résultat inattendu de cette expérience.
+L'hypothèse concernant l'indépendance de PI et WSLS vis-à-vis de la mémoire est entièrement confirmée sur les configurations étudiées.
+
