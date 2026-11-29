@@ -10,6 +10,7 @@ SEEDS = range(100)
 MAX_ROUNDS = 2000
 MEM_LEN = 10
 OUTPUT_DIR = Path(__file__).resolve().parent / "results" / "regles"
+OUTPUT_DIR_MODIF = Path(__file__).resolve().parent / "results" / "modifications"
 OUTPUT_FILE = OUTPUT_DIR / "comparison.csv"
 
 def run_comparison():
@@ -93,14 +94,56 @@ def run_stubborn_experiment():
     print(f"Durée totale : {elapsed:.2f} secondes")
     print(f"Résultats enregistrés dans : {output_file}")
 
+def run_memory_experiment():
+    OUTPUT_DIR_MODIF.mkdir(parents=True, exist_ok=True)
+    output_file = OUTPUT_DIR_MODIF / "memory.csv"
+    n = 100
+    memory_sizes = [1, 2, 5, 10, 20, 50, None]
+    fields = ["rule", "n", "seed", "mem_len","converged", "rounds", "winner", "init_red", "final_red", "mean_gain"]
+    total = len(RULE_NAMES) * len(memory_sizes) * len(SEEDS)
+    completed = 0
+    start_time = time.time()
+    with open(output_file, "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=fields)
+        writer.writeheader()
+        for rule_name in RULE_NAMES:
+            print(f"\nRègle : {rule_name}")
+            for mem_len in memory_sizes:
+                for seed in SEEDS:
+                    result = simulate(rule=RULES[rule_name],n=n,seed=seed,max_rounds=MAX_ROUNDS,mem_len=mem_len)
+                    writer.writerow({
+                        "rule": rule_name,
+                        "n": n,
+                        "seed": seed,
+                        "mem_len": mem_len if mem_len is not None else "unlimited",
+                        "converged": result["converged"],
+                        "rounds": result["rounds"],
+                        "winner": result["winner"],
+                        "init_red": result["init_red"],
+                        "final_red": result["final_red"],
+                        "mean_gain": result["mean_gain"]
+                    })
+                    file.flush()
+                    completed += 1
+                    if completed % 10 == 0:
+                        progress = completed / total * 100
+                        print(f"Progression : {completed}/{total}" f" ({progress:.2f} %)")
+                print(f"Mémoire {mem_len} : terminée")
+    elapsed = time.time() - start_time
+    print("\nExpérimentations terminées !")
+    print(f"Nombre de simulations : {completed}")
+    print(f"Durée totale : {elapsed:.2f} secondes")
+    print(f"Résultats enregistrés dans : {output_file}")
 
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--experiment", choices=["comparison", "stubborn"], default="comparison")
+    parser.add_argument("--experiment", choices=["comparison", "stubborn", "memory"], default="comparison")
     args = parser.parse_args()
 
     if args.experiment == "comparison":
         run_comparison()
     elif args.experiment == "stubborn":
         run_stubborn_experiment()
+    elif args.experiment == "memory":
+        run_memory_experiment()
