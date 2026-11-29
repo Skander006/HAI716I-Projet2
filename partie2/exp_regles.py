@@ -50,5 +50,57 @@ def run_comparison():
     print(f"Durée totale : {elapsed:.2f} secondes")
     print(f"Résultats enregistrés dans : {OUTPUT_FILE}")
 
+def run_stubborn_experiment():
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    output_file = OUTPUT_DIR / "stubborn.csv"
+    n = 100
+    proportions = [0, 0.01, 0.02, 0.05, 0.10, 0.15, 0.20]
+    fields = ["rule", "n", "seed", "stubborn", "mem_len", "converged", "rounds", "winner", "init_red", "final_red", "final_blue_ratio", "mean_gain"]
+    total = len(RULE_NAMES) * len(proportions) * len(SEEDS)
+    completed = 0
+    start_time = time.time()
+    with open(output_file, "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=fields)
+        writer.writeheader()
+        for rule_name in RULE_NAMES:
+            print(f"\nRègle : {rule_name}")
+            for proportion in proportions:
+                for seed in SEEDS:
+                    result = simulate(rule=RULES[rule_name], n=n, seed=seed, max_rounds=MAX_ROUNDS, mem_len=MEM_LEN, stubborn=proportion, stubborn_color="B")
+                    writer.writerow({
+                        "rule": rule_name,
+                        "n": n,
+                        "seed": seed,
+                        "stubborn": proportion,
+                        "mem_len": MEM_LEN,
+                        "converged": result["converged"],
+                        "rounds": result["rounds"],
+                        "winner": result["winner"],
+                        "init_red": result["init_red"],
+                        "final_red": result["final_red"],
+                        "final_blue_ratio": (n - result["final_red"]) / n,
+                        "mean_gain": result["mean_gain"]
+                    })
+                    file.flush()
+                    completed += 1
+                    if completed % 10 == 0:
+                        progress = completed / total * 100
+                        print(f"Progression : {completed}/{total}" f" ({progress:.2f} %)")
+                print(f"Agents têtus : {proportion * 100:.0f}% : terminé")
+    elapsed = time.time() - start_time
+    print("\nExpérimentations terminées !")
+    print(f"Nombre de simulations : {completed}")
+    print(f"Durée totale : {elapsed:.2f} secondes")
+    print(f"Résultats enregistrés dans : {output_file}")
+
+
 if __name__ == "__main__":
-    run_comparison()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--experiment", choices=["comparison", "stubborn"], default="comparison")
+    args = parser.parse_args()
+
+    if args.experiment == "comparison":
+        run_comparison()
+    elif args.experiment == "stubborn":
+        run_stubborn_experiment()
