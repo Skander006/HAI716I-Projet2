@@ -2,7 +2,7 @@ import os
 import random
 import sys
 import pytest
-from engine import Agent, grid_pairs, simulate
+from engine import Agent, grid_pairs, simulate, Payoff
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -166,12 +166,58 @@ def test_grid_unpaired_agent():
     pairs = grid_pairs(agents, random.Random(42))
 
     assert len(pairs) <= 4
-
     played = {
         agent.idx
         for pair in pairs
         for agent in pair
     }
-
     assert len(played) < len(agents)
+
+def test_asymmetric_payoff():
+    pay = Payoff(asym_high=2.0)
+    agent = Agent(0, "R", pref="R")
+    assert pay.value(agent, "R") == 2
+    assert pay.value(agent, "B") == 1
+    assert pay.miss == -1
+
+def test_asymmetric_different_preferences():
+    pay = Payoff()
+    a = Agent(0, "R", pref="R")
+    b = Agent(1, "R", pref="B")
+    assert pay.value(a, "R") == 2
+    assert pay.value(b, "R") == 1
+
+
+def test_asymmetric_no_preference():
+    pay = Payoff()
+    agent = Agent(0, "R", pref=None)
+    assert pay.value(agent, "R") == 1
+    assert pay.value(agent, "B") == 1
+
+@pytest.mark.parametrize("rule", ["simple_majority","weighted_majority","probabilistic_imitation","win_stay_lose_shift"])
+def test_asymmetric_rule_independence(rule):
+    symmetric = simulate(rule, 100, 42, mem_len=10,max_rounds=500)
+    asymmetric = simulate(rule, 100, 42, mem_len=10, max_rounds=500, asym=0.9)
+    assert symmetric["history"] == asymmetric["history"]
+    assert symmetric["rounds"] == asymmetric["rounds"]
+    assert symmetric["winner"] == asymmetric["winner"]
+
+
+def test_asymmetric_reproducibility():
+    r1 = simulate("cumulative_reward", 100, 42, mem_len=10, asym=0.9)
+    r2 = simulate("cumulative_reward", 100, 42, mem_len=10, asym=0.9)
+    assert r1 == r2
+
+def test_asymmetric_satisfaction():
+    result = simulate("cumulative_reward", 100, 42, mem_len=10, asym=0.9)
+    satisfaction = result["preference_satisfaction"]
+    assert 0 <= satisfaction <= 1
+    if result["winner"] == "R":
+        assert satisfaction == pytest.approx(0.9)
+    elif result["winner"] == "B":
+        assert satisfaction == pytest.approx(0.1)
+
+def test_asymmetric_invalid_proportion():
+    with pytest.raises(ValueError):
+        simulate("simple_majority", 100, 42,asym=1.5)
 

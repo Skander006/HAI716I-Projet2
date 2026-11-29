@@ -454,3 +454,9 @@ Voici quelques captures d'écrans des résultats :
 Les résultats confirment mon hypothèse concernant le ralentissement de la convergence dans un environnement spatial. WM reste effectivement plus rapide que les autres règles, tandis que PI nécessite davantage de tours. L'absence de convergence de WSLS est également confirmée.
 La formation de groupes locaux est une explication cohérente avec les gains élevés et les difficultés de convergence observées. Toutefois, une visualisation spatiale des agents serait nécessaire pour confirmer directement cette hypothèse.
 
+#### 6.4 Introduction des gains asymétriques
+##### 6.4.1 Hypothèses
+Je suppose que l'introduction de préférences individuelles favorisera la couleur préférée par la majorité des agents, notamment avec HCR, puisque cette règle prend directement en compte les gains obtenus.
+Je m'attends à ce que SM et HCR ne soient plus équivalentes, contrairement aux expériences précédentes avec des gains symétriques.
+SM et WM devraient rester insensibles à cette modification, car leurs décisions reposent uniquement sur les couleurs observées. PI et WSLS devraient également conserver leur comportement, puisqu'elles distinguent uniquement les gains positifs et négatifs.
+Enfin, je suppose qu'une augmentation de la proportion d'agents préférant le rouge augmentera la probabilité d'un consensus rouge avec HCR.

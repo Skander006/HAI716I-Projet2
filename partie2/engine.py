@@ -16,7 +16,13 @@ class Agent:
 class Payoff:
     miss = -1
 
+    def __init__(self, asym_high=2.0):
+        self.asym_high = asym_high
+
     def value(self, agent, color):
+        if agent.pref == color:
+            return self.asym_high
+
         return 1
 
 
@@ -62,8 +68,16 @@ def consensus(agents):
 def simulate(rule, n, seed, max_rounds=2000, mem_len=None, stubborn=0.0, stubborn_color="B",mem_choices=None, reset=0.0, grid=False, asym=0.0, asym_high=2.0):
     decide = rules.RULES[rule] if isinstance(rule, str) else rule
     rng = random.Random(seed)
-    pay = Payoff()
+    pay = Payoff(asym_high)
     agents = [Agent(i, rng.choice("RB"), mem_len) for i in range(n)]
+    if not 0 <= asym <= 1:
+        raise ValueError("La proportion doit être comprise entre 0 et 1")
+    if asym > 0:
+        pref_rng = random.Random(seed + 1000000)
+        red_count = round(n * asym)
+        red_agents = set(pref_rng.sample(range(n), red_count))
+        for agent in agents:
+            agent.pref = "R" if agent.idx in red_agents else "B"
     if stubborn > 0:
         stubborn_count = int(n * stubborn)
         stubborn_agents = rng.sample(agents, stubborn_count)
@@ -106,6 +120,7 @@ def simulate(rule, n, seed, max_rounds=2000, mem_len=None, stubborn=0.0, stubbor
         "final_red": sum(a.color == "R" for a in agents),
         "mean_gain": total_gain / plays if plays else 0.0,
         "history": history,
+        "preference_satisfaction": sum(a.color == a.pref for a in agents) / n if asym > 0 else None
     }
 
 
@@ -137,10 +152,12 @@ def main(argv=None):
     parser.add_argument("--mem-len", type=int, default=None)
     parser.add_argument("--trace", action="store_true")
     parser.add_argument("--grid", action="store_true")
+    parser.add_argument("--asym", type=float, default=0.0)
+    parser.add_argument("--asym-high", type=float, default=2.0)
     args = parser.parse_args(argv)
     results = []
     for s in range(args.seed, args.seed + args.seeds):
-        r = simulate(args.rule, args.n, s, max_rounds=args.max_rounds, mem_len=args.mem_len, grid=args.grid)
+        r = simulate(args.rule, args.n, s, max_rounds=args.max_rounds, mem_len=args.mem_len, grid=args.grid, asym=args.asym, asym_high=args.asym_high)
         r["n"] = args.n
         results.append(r)
         if args.seeds == 1:
