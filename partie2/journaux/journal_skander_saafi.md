@@ -139,6 +139,8 @@ Le premier critère étudié est la capacité de chaque règle à atteindre un c
 | WM | 500 | 0 | 100 % |
 | WSLS | 0 | 500 | 0 % |
 
+![Taux de convergence](../figures/regles/comparison_convergence.png)
+
 Les règles SM, HCR et WM atteignent systématiquement un consensus dans les configurations étudiées.
 PI présente également un taux de convergence élevé. Cependant, les 18 échecs observés concernent exclusivement les populations de 500 agents, ce qui montre une difficulté de passage à l'échelle.
 Enfin, WSLS n'atteint aucun consensus malgré les 2 000 tours autorisés pour chaque simulation.
@@ -153,6 +155,8 @@ Le deuxième critère étudié est le nombre moyen de tours nécessaires pour at
 | 100 | 22,69 | 22,69 | 259,83 | 16,36 |
 | 200 | 24,90 | 24,90 | 528,77 | 18,40 |
 | 500 | 27,90 | 27,90 | 969,60 | 20,98 |
+
+![Temps de convergence](../figures/regles/comparison_rounds.png)
 
 Ces moyennes sont calculées uniquement sur les simulations ayant atteint un consensus. WSLS est donc exclue de ce tableau.
 On observe que l'augmentation de la taille de la population entraîne une augmentation du nombre moyen de tours pour toutes les règles capables de converger.
@@ -241,6 +245,8 @@ Le premier indicateur étudié est la probabilité d'atteindre un consensus bleu
 | 15 % | 100 % | 100 % | 100 % | 100 % | 100 % |
 | 20 % | 100 % | 100 % | 100 % | 100 % | 100 % |
 
+![Consensus bleu](../figures/modifications/stubborn_blue_win.png)
+
 Comme prévu, aucun consensus rouge n'a été observé en présence d'agents têtus bleus.
 Cependant, empêcher un consensus rouge ne garantit pas nécessairement l'apparition d'un consensus bleu.
 Le deuxième indicateur étudié est le nombre moyen de tours nécessaires pour atteindre un consensus.
@@ -257,6 +263,7 @@ Le deuxième indicateur étudié est le nombre moyen de tours nécessaires pour 
 
 Les moyennes sont calculées uniquement sur les simulations ayant atteint un consensus.
 
+![Temps de convergence](../figures/modifications/stubborn_rounds.png)
 ##### 6.1.5 Analyse et interprétation
 **Simple Majority et Highest Cumulative Reward**
 Les deux règles produisent de nouveau des résultats strictement identiques.
@@ -333,6 +340,7 @@ Voici une capture d'ecrans de quelques résultats sur le fichier `results/modifi
 ![capture_resultats_simulation_memory.png](capture_resultats_simulation_memory.png)
 
 #### 6.2.4 Résultats expérimentaux
+
 **Taux de convergence**
 
 | Mémoire | SM | HCR | PI | WM | WSLS |
@@ -344,6 +352,8 @@ Voici une capture d'ecrans de quelques résultats sur le fichier `results/modifi
 | 20 | 100 % | 100 % | 100 % | 100 % | 0 % |
 | 50 | 100 % | 100 % | 100 % | 100 % | 0 % |
 | Illimitée | 100 % | 100 % | 100 % | 100 % | 0 % |
+
+![Taux de convergence](../figures/modifications/memory_convergence.png)
 
 **Nombre moyen de tours avant consensus**
 
@@ -357,6 +367,7 @@ Voici une capture d'ecrans de quelques résultats sur le fichier `results/modifi
 | 50 | 25,98 | 259,83 | 16,49 | - |
 | Illimitée | 26,06 | 259,83 | 16,49 | - |
 
+![Temps de convergence](../figures/modifications/memory_rounds.png)
 Les moyennes sont calculées uniquement sur les simulations ayant atteint un consensus.
 
 #### 6.2.5 Analyse et interprétation
@@ -428,6 +439,8 @@ Voici quelques captures d'écrans des résultats :
 | WM | 100 % | 100 % | 100 % | 72 % |
 | WSLS | 0 % | 0 % | 0 % | 0 % |
 
+![Taux de convergence](../figures/modifications/grid_convergence.png)
+
 **Nombre moyen de tours parmi les simulations convergentes**
 
 | Règle | N100 aléatoire | N100 grille | N400 aléatoire | N400 grille |
@@ -437,6 +450,8 @@ Voici quelques captures d'écrans des résultats :
 | PI | 259,83 | 351,47 | 880,88 | 1149,47 |
 | WM | 16,36 | 163,45 | 20,22 | 305,81 |
 | WSLS | - | - | - | - |
+
+![Temps de convergence](../figures/modifications/grid_rounds.png)
 
 **Gain moyen par interaction**
 | Règle | N100 aléatoire | N100 grille | N400 aléatoire | N400 grille |
@@ -508,6 +523,8 @@ Probabilité d'obtenir un consensus rouge :
 | 80 % | 59 % | 89 % | 62 % | 54 % | 0 % |
 | 90 % | 59 % | 94 % | 62 % | 54 % | 0 % |
 
+![Consensus rouge](../figures/modifications/asymmetric_red_win.png)
+
 Nombre moyen de tours avant consensus, calculé uniquement sur les simulations ayant convergé :
 
 | Préférence rouge | SM | HCR | PI | WM |
@@ -529,6 +546,8 @@ Avec 90 % d'agents préférant le rouge, les résultats concernant la satisfacti
 | PI | 59.6 % | 0.634 |
 | WM | 53.2 % | 0.554 |
 | WSLS | 50.55 % | 0.258 |
+
+![Satisfaction individuelle](../figures/modifications/asymmetric_satisfaction.png)
 
 ##### 6.4.6 Analyse et comparaison avec les hypothèses
 Les résultats confirment mes hypothèses. HCR est la seule règle dont les décisions sont influencées par les gains asymétriques. La fréquence des consensus rouges augmente de 57 % à 94 % lorsque la proportion d'agents préférant le rouge passe de 50 % à 90 %.
