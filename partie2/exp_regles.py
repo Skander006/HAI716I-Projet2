@@ -1,0 +1,54 @@
+import csv
+import time
+from pathlib import Path
+from engine import simulate
+from rules import RULES
+
+RULE_NAMES = ["simple_majority","cumulative_reward","probabilistic_imitation","weighted_majority","win_stay_lose_shift"]
+POPULATIONS = [10, 50, 100, 200, 500]
+SEEDS = range(100)
+MAX_ROUNDS = 2000
+MEM_LEN = 10
+OUTPUT_DIR = Path(__file__).resolve().parent / "results" / "regles"
+OUTPUT_FILE = OUTPUT_DIR / "comparison.csv"
+
+def run_comparison():
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    fields = ["rule","n","seed","mem_len","converged","rounds","winner","init_red","final_red","mean_gain"]
+    total = len(RULE_NAMES) * len(POPULATIONS) * len(SEEDS)
+    completed = 0
+    start_time = time.time()
+    with open(OUTPUT_FILE, "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=fields)
+        writer.writeheader()
+        for rule_name in RULE_NAMES:
+            print(f"\nRègle : {rule_name}")
+            for n in POPULATIONS:
+                for seed in SEEDS:
+                    result = simulate(rule=RULES[rule_name],n=n,seed=seed,max_rounds=MAX_ROUNDS,mem_len=MEM_LEN)
+                    writer.writerow({
+                        "rule": rule_name,
+                        "n": n,
+                        "seed": seed,
+                        "mem_len": MEM_LEN,
+                        "converged": result["converged"],
+                        "rounds": result["rounds"],
+                        "winner": result["winner"],
+                        "init_red": result["init_red"],
+                        "final_red": result["final_red"],
+                        "mean_gain": result["mean_gain"]
+                    })
+                    file.flush()
+                    completed += 1
+                    if completed % 10 == 0:
+                        progress = completed / total * 100
+                        print(f"Progression : {completed}/{total} " f"({progress:.2f} %)")
+                print(f"Population {n} : terminée")
+    elapsed = time.time() - start_time
+    print("\nExpérimentations terminées !")
+    print(f"Nombre de simulations : {completed}")
+    print(f"Durée totale : {elapsed:.2f} secondes")
+    print(f"Résultats enregistrés dans : {OUTPUT_FILE}")
+
+if __name__ == "__main__":
+    run_comparison()
