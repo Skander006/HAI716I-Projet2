@@ -79,10 +79,17 @@ def weighted_majority(agent, rng, pay):
     else:
         return agent.color
 
+def win_stay_lose_shift(agent, rng, pay):
+    if agent.memory:
+        if agent.memory[-1][2] < 0:
+            return agent.memory[-1][1]
+    return agent.color
+
 RULES = {
     "keep": keep,
     "simple_majority" : simple_majority,
     "cumulative_reward" : cumulative_reward,
     "probabilistic_imitation" : probabilistic_imitation,
-    "weighted_majority" : weighted_majority
+    "weighted_majority" : weighted_majority,
+    "win_stay_lose_shift" : win_stay_lose_shift
          }
