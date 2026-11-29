@@ -377,3 +377,12 @@ Les hypothèses initiales sont globalement confirmées. Cependant, une mémoire 
 Le comportement de WM avec une mémoire de taille 2 constitue le principal résultat inattendu de cette expérience.
 L'hypothèse concernant l'indépendance de PI et WSLS vis-à-vis de la mémoire est entièrement confirmée sur les configurations étudiées.
 
+#### 6.3. Modification du voisinage
+
+##### 6.3.1 Hypothèses
+Je suppose que la restriction des interactions aux voisins ralentira la convergence globale, car les informations circuleront moins rapidement dans la population.
+Des groupes locaux d'agents de même couleur pourraient apparaître et persister, notamment avec SM et HCR.
+Je m'attends à ce que WM s'adapte plus rapidement grâce à sa pondération des observations récentes, tandis que PI pourrait nécessiter davantage de tours pour atteindre un consensus.
+WSLS pourrait conserver son incapacité à converger, puisque les échanges de couleurs entre agents appariés ne modifient pas leur proportion globale.
+L'objectif est d'étudier l'influence de la structure spatiale sur la rapidité et la fiabilité de la convergence.
+

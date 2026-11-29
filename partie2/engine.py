@@ -1,5 +1,5 @@
 import random
-
+import math
 import rules
 
 
@@ -25,6 +25,35 @@ def random_pairs(agents, rng):
     rng.shuffle(order)
     return list(zip(order[0::2], order[1::2]))
 
+def grid_pairs(agents, rng):
+    n = len(agents)
+    size = math.isqrt(n)
+    if size * size != n:
+        raise ValueError("Le nombre d'agents doit être un carré parfait")
+    order = agents[:]
+    rng.shuffle(order)
+    available = {a.idx for a in agents}
+    agents_by_id = {a.idx: a for a in agents}
+    pairs = []
+    for agent in order:
+        if agent.idx not in available:
+            continue
+        row, col = divmod(agent.idx, size)
+        neighbors = [
+            ((row - 1) % size) * size + col,
+            ((row + 1) % size) * size + col,
+            row * size + (col - 1) % size,
+            row * size + (col + 1) % size
+        ]
+        free_neighbors = [idx for idx in dict.fromkeys(neighbors)if idx in available and idx != agent.idx]
+        if not free_neighbors:
+            continue
+        neighbor_id = rng.choice(free_neighbors)
+        neighbor = agents_by_id[neighbor_id]
+        pairs.append((agent, neighbor))
+        available.remove(agent.idx)
+        available.remove(neighbor_id)
+    return pairs
 
 def consensus(agents):
     return len({a.color for a in agents}) == 1
@@ -48,13 +77,22 @@ def simulate(rule, n, seed, max_rounds=2000, mem_len=None, stubborn=0.0, stubbor
     rounds = 0
     while not consensus(agents) and rounds < max_rounds:
         rounds += 1
-        for a, b in random_pairs(agents, rng):
+        pairs = (grid_pairs(agents, rng) if grid else random_pairs(agents, rng))
+        played = set()
+        for a, b in pairs:
+            played.add(a.idx)
+            played.add(b.idx)
             for me, other in ((a, b), (b, a)):
-                gain = pay.value(me, me.color) if me.color == other.color else pay.miss
-                rules.remember(me, (me.color, other.color, gain))
+                gain = (pay.value(me, me.color) if me.color == other.color else pay.miss)
+                rules.remember(me,(me.color, other.color, gain))
                 total_gain += gain
                 plays += 1
-        new_colors = [a.color if a.stubborn else decide(a, rng, pay) for a in agents]
+        new_colors = [
+            a.color
+            if a.stubborn or a.idx not in played
+            else decide(a, rng, pay)
+            for a in agents
+        ]
         for a, c in zip(agents, new_colors):
             a.color = c
             rules.maybe_reset(a, rng, reset)
@@ -98,10 +136,11 @@ def main(argv=None):
     parser.add_argument("--max-rounds", type=int, default=2000)
     parser.add_argument("--mem-len", type=int, default=None)
     parser.add_argument("--trace", action="store_true")
+    parser.add_argument("--grid", action="store_true")
     args = parser.parse_args(argv)
     results = []
     for s in range(args.seed, args.seed + args.seeds):
-        r = simulate(args.rule, args.n, s, max_rounds=args.max_rounds, mem_len=args.mem_len)
+        r = simulate(args.rule, args.n, s, max_rounds=args.max_rounds, mem_len=args.mem_len, grid=args.grid)
         r["n"] = args.n
         results.append(r)
         if args.seeds == 1:
@@ -122,3 +161,5 @@ def main(argv=None):
 
 if __name__ == "__main__":
     main()
+
+
