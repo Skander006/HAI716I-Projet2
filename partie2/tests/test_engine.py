@@ -1,6 +1,8 @@
 import os
 import random
 import sys
+import pytest
+from engine import Agent, grid_pairs, simulate
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -89,3 +91,87 @@ def test_memoire_coupee():
     for e in (1, 2, 3):
         rules.remember(a, e)
     assert a.memory == [2, 3]
+
+
+def test_grid_pairs_unique_agents():
+    agents = [Agent(i, "R") for i in range(100)]
+
+    pairs = grid_pairs(agents, random.Random(42))
+
+    ids = [
+        agent.idx
+        for pair in pairs
+        for agent in pair
+    ]
+
+    assert len(ids) == len(set(ids))
+
+
+def test_grid_pairs_neighbors():
+    size = 10
+    agents = [Agent(i, "R") for i in range(100)]
+
+    pairs = grid_pairs(agents, random.Random(42))
+
+    for a, b in pairs:
+        row_a, col_a = divmod(a.idx, size)
+        row_b, col_b = divmod(b.idx, size)
+
+        dr = abs(row_a - row_b)
+        dc = abs(col_a - col_b)
+
+        dr = min(dr, size - dr)
+        dc = min(dc, size - dc)
+
+        assert dr + dc == 1
+
+def test_grid_pairs_invalid_population():
+    agents = [Agent(i, "R") for i in range(50)]
+
+    with pytest.raises(ValueError):
+        grid_pairs(agents, random.Random(42))
+
+def test_grid_reproducibility():
+    result1 = simulate(
+        "simple_majority", 100, 42,
+        mem_len=10, grid=True
+    )
+
+    result2 = simulate(
+        "simple_majority", 100, 42,
+        mem_len=10, grid=True
+    )
+
+    assert result1 == result2
+
+
+def test_grid_wsls_invariant():
+    result = simulate(
+        "win_stay_lose_shift",
+        100,
+        42,
+        max_rounds=100,
+        mem_len=10,
+        grid=True
+    )
+
+    assert all(
+        red == result["init_red"]
+        for red in result["history"]
+    )
+
+def test_grid_unpaired_agent():
+    agents = [Agent(i, "R") for i in range(9)]
+
+    pairs = grid_pairs(agents, random.Random(42))
+
+    assert len(pairs) <= 4
+
+    played = {
+        agent.idx
+        for pair in pairs
+        for agent in pair
+    }
+
+    assert len(played) < len(agents)
+
