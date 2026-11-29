@@ -183,3 +183,19 @@ Cette observation est cohérente avec la symétrie des gains et l'initialisation
 
 Les expérimentations confirment la majorité de mes hypothèses.
 Le résultat le plus intéressant concerne WM, qui améliore simultanément la vitesse et la régularité de convergence, sans diminution du taux de réussite observé.
+
+## 6. Modification de l'environnement
+
+### 6.1 Introduction des agents têtus
+
+#### 6.1.1 Hypothèses
+Dans cette expérience, une fraction de la population est constituée d'agents têtus, qui conservent systématiquement la couleur bleue, indépendamment de leurs interactions.
+Je suppose que :
+- L'augmentation de la proportion d'agents têtus favorisera la convergence vers la couleur bleue.
+- Une faible proportion d'agents têtus pourrait suffire à influencer le comportement de toute la population.
+- SM et HCR pourraient rencontrer des difficultés lorsque la majorité des agents ordinaires favorise initialement la couleur rouge.
+- WM devrait s'adapter plus rapidement à l'influence des agents têtus grâce à la pondération des observations récentes.
+- PI devrait progressivement favoriser la couleur bleue, mais nécessiter davantage de tours.
+- WSLS pourrait désormais atteindre un consensus, car la présence d'agents têtus rompt l'invariant précédemment observé sur le nombre d'agents de chaque couleur.
+
+L'objectif est de vérifier ces hypothèses et d'évaluer l'influence de la proportion d'agents têtus sur les performances des différentes règles.
