@@ -299,3 +299,12 @@ L'augmentation de la proportion d'agents têtus accélère ce mécanisme : le te
 L'ensemble des hypothèses initiales est globalement confirmé par les résultats expérimentaux.
 Le résultat le plus surprenant est la capacité de PI et WSLS à atteindre systématiquement un consensus bleu dans les simulations réalisées avec un seul agent têtu.
 
+#### 6.2. Modification de la mémoire
+
+##### 6.2.1 Hypothèses
+Je suppose qu'une mémoire courte favorise une adaptation rapide, mais peut rendre les décisions moins stables.
+À l'inverse, une mémoire longue pourrait stabiliser les comportements tout en ralentissant la convergence.
+Je m'attends à ce que SM et HCR soient davantage influencées par la taille de mémoire que WM, puisque cette dernière privilégie les observations récentes.
+Avec une mémoire de taille 1, SM, HCR et WM devraient se comporter comme WSLS. PI et WSLS devraient rester insensibles à cette modification, car elles utilisent uniquement la dernière interaction.
+L'objectif est de déterminer si une taille de mémoire intermédiaire offre un meilleur compromis entre rapidité et fiabilité de convergence.
+
