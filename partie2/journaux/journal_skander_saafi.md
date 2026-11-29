@@ -100,9 +100,9 @@ Pour PI, la principale difficulté concernait la reproductibilité des décision
 Pour WM, j'ai vérifié que les observations récentes pouvaient l'emporter sur une majorité d'observations anciennes.
 Enfin, les tests de WSLS permettent de vérifier le comportement déterministe de la règle en cas de victoire ou de défaite.
 
-### 5.4 Expérimentations et comparaison des règles
+#### 5.4 Expérimentations et comparaison des règles
 
-#### 5.4.1 Protocole expérimental
+##### 5.4.1 Protocole expérimental
 Afin d'évaluer les performances des nouvelles règles et de les comparer aux règles étudiées en cours, j'ai développé le script`exp_regles.py`, permettant d'automatiser les simulations et d'enregistrer leurs résultats dans un fichier CSV.
 Les paramètres expérimentaux retenus sont les suivants :
 
@@ -127,7 +127,7 @@ Commande utilisée : `python exp_regles.py --experiment comparison`
 
 ![capture_terminal_simulation_regles.png](capture_terminal_simulation_regles.png)
 
-#### 5.4.2 Taux de convergence
+##### 5.4.2 Taux de convergence
 Le premier critère étudié est la capacité de chaque règle à atteindre un consensus avant la limite de 2 000 tours.
 
 | Règle | Consensus atteints | Échecs | Taux de convergence |
@@ -142,7 +142,7 @@ Les règles SM, HCR et WM atteignent systématiquement un consensus dans les con
 PI présente également un taux de convergence élevé. Cependant, les 18 échecs observés concernent exclusivement les populations de 500 agents, ce qui montre une difficulté de passage à l'échelle.
 Enfin, WSLS n'atteint aucun consensus malgré les 2 000 tours autorisés pour chaque simulation.
 
-#### 5.4.3 Vitesse de convergence
+##### 5.4.3 Vitesse de convergence
 Le deuxième critère étudié est le nombre moyen de tours nécessaires pour atteindre un consensus.
 
 | Population | SM | HCR | PI | WM |
@@ -159,7 +159,7 @@ Cependant, cette augmentation est beaucoup plus importante pour PI que pour les 
 Pour une population de 500 agents, PI nécessite en moyenne 969,60 tours parmi les simulations réussies, contre seulement 20,98 tours pour WM.
 WM apparaît ainsi comme la règle la plus rapide dans toutes les configurations étudiées.
 
-#### 5.4.4 Étude des couleurs gagnantes
+##### 5.4.4 Étude des couleurs gagnantes
 J'ai également étudié la répartition des couleurs gagnantes afin de détecter une éventuelle préférence pour une couleur.
 
 | Règle | Victoires rouges | Victoires bleues | Échecs |
@@ -173,7 +173,7 @@ J'ai également étudié la répartition des couleurs gagnantes afin de détecte
 Les résultats ne montrent pas de préférence marquée pour une couleur particulière.
 Cette observation est cohérente avec la symétrie des gains et l'initialisation aléatoire des couleurs. Elle ne suffit cependant pas à démontrer statistiquement l'absence de biais.
 
-#### 5.4.5 Confrontation aux hypothèses initiales
+##### 5.4.5 Confrontation aux hypothèses initiales
 | Règle | Hypothèse initiale | Observation | Bilan |
 |---|---|---|---|
 | PI | Ralentissement pour les grandes populations | Temps de convergence élevé et 18 échecs | Confirmée |
@@ -184,11 +184,11 @@ Cette observation est cohérente avec la symétrie des gains et l'initialisation
 Les expérimentations confirment la majorité de mes hypothèses.
 Le résultat le plus intéressant concerne WM, qui améliore simultanément la vitesse et la régularité de convergence, sans diminution du taux de réussite observé.
 
-## 6. Modification de l'environnement
+### 6. Modification de l'environnement
 
-### 6.1 Introduction des agents têtus
+#### 6.1 Introduction des agents têtus
 
-#### 6.1.1 Hypothèses
+##### 6.1.1 Hypothèses
 Dans cette expérience, une fraction de la population est constituée d'agents têtus, qui conservent systématiquement la couleur bleue, indépendamment de leurs interactions.
 Je suppose que :
 - L'augmentation de la proportion d'agents têtus favorisera la convergence vers la couleur bleue.
@@ -199,4 +199,103 @@ Je suppose que :
 - WSLS pourrait désormais atteindre un consensus, car la présence d'agents têtus rompt l'invariant précédemment observé sur le nombre d'agents de chaque couleur.
 
 L'objectif est de vérifier ces hypothèses et d'évaluer l'influence de la proportion d'agents têtus sur les performances des différentes règles.
+
+###### 6.1.2 Implémentation et protocole expérimental
+En collaboration avec mon binôme, le moteur a été adapté afin de permettre l'introduction d'agents têtus.
+Ces agents sont sélectionnés aléatoirement lors de l'initialisation de la population et leur couleur est fixée au bleu. Ils participent normalement aux interactions, mais ne peuvent jamais modifier leur couleur.
+J'ai ensuite développé la fonction `run_stubborn_experiment()` dans `exp_regles.py` afin d'automatiser les expérimentations.
+
+| Paramètre | Valeur |
+|---|---|
+| Population | 100 agents |
+| Proportion d'agents têtus | 0, 1, 2, 5, 10, 15, 20 % |
+| Couleur des agents têtus | Bleu |
+| Taille de mémoire | 10 |
+| Graines | 0 à 99 |
+| Nombre maximal de tours | 2 000 |
+| Règles étudiées | SM, HCR, PI, WM, WSLS |
+| Nombre de simulations | 3 500 |
+
+La population et la taille de mémoire sont maintenues constantes afin d'isoler l'influence de la proportion d'agents têtus.
+
+##### 6.1.3 Tests et difficultés rencontrées
+Un test préliminaire de 105 simulations a été effectué avec succès en 1,85 seconde.
+L'expérience complète de 3500 simulations a été exécutée en 159,06 secondes.
+Commande utilisée : `python exp_regles.py --experiment stubborn`
+Les résultats sont enregistrés dans : `results/regles/stubborn.csv`.
+
+![capyure_terminal_simulation_stubborn.png](capyure_terminal_simulation_stubborn.png)
+
+##### 6.1.4 Résultats expérimentaux
+Le premier indicateur étudié est la probabilité d'atteindre un consensus bleu avant la limite de 2 000 tours.
+
+| Agents têtus | SM | HCR | PI | WM | WSLS |
+|---|---:|---:|---:|---:|---:|
+| 0 % | 41 % | 41 % | 38 % | 46 % | 0 % |
+| 1 % | 59 % | 59 % | 100 % | 60 % | 100 % |
+| 2 % | 65 % | 65 % | 100 % | 75 % | 100 % |
+| 5 % | 85 % | 85 % | 100 % | 96 % | 100 % |
+| 10 % | 99 % | 99 % | 100 % | 100 % | 100 % |
+| 15 % | 100 % | 100 % | 100 % | 100 % | 100 % |
+| 20 % | 100 % | 100 % | 100 % | 100 % | 100 % |
+
+Comme prévu, aucun consensus rouge n'a été observé en présence d'agents têtus bleus.
+Cependant, empêcher un consensus rouge ne garantit pas nécessairement l'apparition d'un consensus bleu.
+Le deuxième indicateur étudié est le nombre moyen de tours nécessaires pour atteindre un consensus.
+
+| Agents têtus | SM/HCR | PI | WM | WSLS |
+|---|---:|---:|---:|---:|
+| 0 % | 22,69 | 259,83 | 16,36 | - |
+| 1 % | 21,90 | 259,94 | 16,85 | 442,06 |
+| 2 % | 20,52 | 158,65 | 15,21 | 220,90 |
+| 5 % | 18,39 | 93,81 | 13,47 | 89,83 |
+| 10 % | 14,36 | 55,33 | 9,91 | 40,50 |
+| 15 % | 12,03 | 36,08 | 8,47 | 27,74 |
+| 20 % | 10,73 | 30,00 | 7,59 | 19,08 |
+
+Les moyennes sont calculées uniquement sur les simulations ayant atteint un consensus.
+
+##### 6.1.5 Analyse et interprétation
+**Simple Majority et Highest Cumulative Reward**
+Les deux règles produisent de nouveau des résultats strictement identiques.
+Leur probabilité de consensus bleu augmente progressivement avec la proportion d'agents têtus.
+Cependant, pour une proportion de 1 %, seules 59 % des simulations atteignent un consensus.
+
+L'analyse des simulations échouées montre que les agents ordinaires finissent tous par adopter la couleur rouge, tandis que les agents têtus conservent leur couleur bleue.
+Les agents ordinaires continuent à observer une majorité rouge, ce qui peut maintenir la population dans une configuration de quasi-consensus.
+À partir de 15 % d'agents têtus, toutes les simulations étudiées atteignent un consensus bleu.
+
+**Weighted Majority**
+WM présente une meilleure capacité à atteindre un consensus bleu que SM et HCR pour les faibles proportions d'agents têtus.
+Avec 5 % d'agents têtus, WM atteint un consensus bleu dans 96 % des simulations, contre 85 % pour SM et HCR.
+À partir de 10 %, WM atteint un consensus bleu dans toutes les simulations étudiées. Elle conserve également les meilleurs temps moyens de convergence. Avec 20 % d'agents têtus, seulement 7,59 tours sont nécessaires en moyenne.
+
+**Probabilistic Imitation**
+Contrairement aux règles majoritaires, PI atteint un consensus bleu dans toutes les simulations dès l'introduction d'un seul agent têtu.
+L'absence de dépendance à une majorité historique permet aux agents rouges d'adopter la couleur bleue même lorsque celle-ci est minoritaire.
+L'agent têtu constitue une source permanente d'influence en faveur du bleu.
+Cependant, la convergence reste relativement lente pour les faibles proportions d'agents têtus.
+Le temps moyen passe de 259,94 tours avec 1 % d'agents têtus à 30 tours avec 20 %.
+
+**Win Stay Lose Shift**
+Cette règle présente le changement de comportement le plus important. Sans agents têtus, aucune simulation ne convergeait. Avec un seul agent têtu, toutes les simulations atteignent désormais un consensus bleu.
+Ce résultat s'explique par la rupture de l'invariant sur le nombre d'agents rouges. Lorsqu'un agent rouge rencontre un agent bleu ordinaire, les deux agents échangent leurs couleurs.
+En revanche, lorsqu'un agent rouge rencontre un agent bleu têtu, seul l'agent rouge change de couleur. Le nombre d'agents rouges diminue alors d'une unité.
+Dans les conditions étudiées : $$N_R(t+1) \leq N_R(t)$$
+Le nombre d'agents rouges ne peut donc plus augmenter.
+L'augmentation de la proportion d'agents têtus accélère ce mécanisme : le temps moyen de convergence passe de 442,06 tours avec 1 % d'agents têtus à 19,08 tours avec 20 %.
+
+##### 6.1.6 Confrontation aux hypothèses
+
+| Hypothèse | Bilan |
+|---|---|
+| Les agents têtus favorisent le bleu | Confirmée |
+| Une faible minorité peut influencer toute la population | Confirmée |
+| SM et HCR peuvent rencontrer des blocages | Confirmée |
+| WM s'adapte plus rapidement | Confirmée |
+| PI favorise progressivement le bleu mais reste lente | Confirmée |
+| WSLS devient capable de converger | Confirmée |
+
+L'ensemble des hypothèses initiales est globalement confirmé par les résultats expérimentaux.
+Le résultat le plus surprenant est la capacité de PI et WSLS à atteindre systématiquement un consensus bleu dans les simulations réalisées avec un seul agent têtu.
 
