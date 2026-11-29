@@ -386,3 +386,71 @@ Je m'attends à ce que WM s'adapte plus rapidement grâce à sa pondération des
 WSLS pourrait conserver son incapacité à converger, puisque les échanges de couleurs entre agents appariés ne modifient pas leur proportion globale.
 L'objectif est d'étudier l'influence de la structure spatiale sur la rapidité et la fiabilité de la convergence.
 
+##### 6.3.2 Implémentation
+J'ai ajouté une fonction `grid_pairs()` dans le moteur afin de remplacer l'appariement aléatoire global par un appariement local sur une grille n*n. Chaque agent possède quatre voisins potentiels et sélectionne aléatoirement un voisin disponible. Les bords opposés de la grille sont reliés afin de limiter les effets de bord.
+J'ai également adapté la boucle de simulation pour que les agents non appariés conservent leur couleur pendant le tour. Les décisions restent simultanées et reposent uniquement sur les informations locales des agents. Le paramètre `grid` permet de choisir entre les deux environnements sans modifier les règles de décision.
+
+##### 6.3.3 Tests et protocole expérimental
+J'ai ajouté six tests unitaires permettant de vérifier l'unicité des appariements, le respect du voisinage torique, la gestion des populations invalides, la reproductibilité, la conservation du nombre d'agents rouges avec WSLS et l'existence d'agents non appariés. L'ensemble des 43 tests a été validé.
+Un premier test avec SM, 100 agents et la graine 42 a montré une convergence en 19 tours dans l'environnement aléatoire contre 140 tours dans le voisinage. Le gain moyen est cependant passé de 0,358 à 0,679.
+Pour approfondir cette observation, j'ai réalisé une expérience comparative avec les paramètres suivants :
+
+- Populations : 100 et 400 agents.
+- Grilles toriques : 10 × 10 et 20 × 20.
+- Environnements : aléatoire et voisinage.
+- Règles : SM, HCR, PI, WM et WSLS.
+- Taille de mémoire : 10.
+- Graines : 0 à 99.
+- Nombre maximal de tours : 2000.
+- Gains symétriques et absence d'agents têtus.
+Commande utilisée : `python exp_regles.py --experiment grid`
+
+
+Les 2000 simulations ont été réalisées en 893,61 secondes. Les résultats sont enregistrés dans `results/modifications/grid.csv`.
+Voici quelques captures d'écrans des résultats :
+
+![capture_terminal_voisinage.png](capture_terminal_voisinage.png)
+![capture_resultats_voisinage.png](capture_resultats_voisinage.png)
+
+
+##### 6.3.4 Résultats expérimentaux
+**Taux de convergence**
+
+| Règle | N100 aléatoire | N100 grille | N400 aléatoire | N400 grille |
+|---|---:|---:|---:|---:|
+| SM | 100 % | 79 % | 100 % | 70 % |
+| HCR | 100 % | 79 % | 100 % | 70 % |
+| PI | 100 % | 100 % | 88 % | 68 % |
+| WM | 100 % | 100 % | 100 % | 72 % |
+| WSLS | 0 % | 0 % | 0 % | 0 % |
+
+**Nombre moyen de tours parmi les simulations convergentes**
+
+| Règle | N100 aléatoire | N100 grille | N400 aléatoire | N400 grille |
+|---|---:|---:|---:|---:|
+| SM | 22,69 | 254,51 | 27,41 | 536,21 |
+| HCR | 22,69 | 254,51 | 27,41 | 536,21 |
+| PI | 259,83 | 351,47 | 880,88 | 1149,47 |
+| WM | 16,36 | 163,45 | 20,22 | 305,81 |
+| WSLS | - | - | - | - |
+
+**Gain moyen par interaction**
+| Règle | N100 aléatoire | N100 grille | N400 aléatoire | N400 grille |
+|---|---:|---:|---:|---:|
+| SM | 0,270 | 0,720 | 0,262 | 0,848 |
+| HCR | 0,270 | 0,720 | 0,262 | 0,848 |
+| PI | 0,280 | 0,485 | 0,304 | 0,546 |
+| WM | 0,233 | 0,622 | 0,232 | 0,817 |
+| WSLS | 0,002 | 0,003 | ≈ 0 | ≈ 0 |
+
+##### 6.3.5 Analyse et interprétation
+**SM et HCR :** les deux règles produisent toujours des résultats identiques avec les gains symétriques et une même taille de mémoire. Le voisinage ralentit considérablement leur convergence et diminue leur taux de réussite. Avec 400 agents, seulement 70 % des simulations atteignent un consensus contre 100 % dans l'environnement aléatoire. La formation de groupes locaux de couleurs différentes constitue une explication possible de cette difficulté.
+**PI :** la règle conserve un taux de convergence de 100 % avec 100 agents malgré la restriction des interactions. Cependant, avec 400 agents, son taux de convergence diminue de 88 % à 68 %. Sa nature probabiliste et la circulation locale des informations peuvent expliquer la lenteur observée.
+**WM :** cette règle reste la plus rapide dans les deux environnements. Avec 100 agents, elle atteint systématiquement un consensus en mode voisinage. Toutefois, son taux de convergence diminue à 72 % avec 400 agents, ce qui montre que la pondération des observations récentes ne suffit pas toujours à surmonter les contraintes spatiales.
+**WSLS :** aucun consensus n'est atteint. Les agents de couleurs différentes échangent leurs couleurs lorsqu'ils interagissent, tandis que les agents non appariés conservent leur état. Le nombre global d'agents de chaque couleur reste donc constant.
+**Influence sur les gains :** le voisinage augmente fortement les gains moyens de SM, HCR, PI et WM. Par exemple, avec 400 agents, le gain moyen de SM passe de 0,262 à 0,848. Ce résultat suggère que les agents peuvent développer une coordination locale efficace sans nécessairement atteindre une coordination globale.
+
+##### 6.3.6 Vérification des hypothèses
+Les résultats confirment mon hypothèse concernant le ralentissement de la convergence dans un environnement spatial. WM reste effectivement plus rapide que les autres règles, tandis que PI nécessite davantage de tours. L'absence de convergence de WSLS est également confirmée.
+La formation de groupes locaux est une explication cohérente avec les gains élevés et les difficultés de convergence observées. Toutefois, une visualisation spatiale des agents serait nécessaire pour confirmer directement cette hypothèse.
+
