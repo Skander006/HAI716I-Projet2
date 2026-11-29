@@ -86,3 +86,17 @@ Pour cette deuxième étape, j'ai choisi d'implémenter trois nouvelles règles 
 Globalement, je m'attends à ce que Weighted Majority présente le meilleur compromis entre rapidité et fiabilité de convergence parmi ces trois nouvelles règles. Probabilistic Imitation pourrait présenter des résultats plus variables selon les graines, tandis que Win Stay Lose Shift pourrait rester bloquée dans un état sans consensus.
 
 #### 5.2. Implémentation
+J'ai implémenté trois nouvelles règles dans le fichier `rules.py` :
+
+- **PI :** exploitation de la dernière interaction et imitation probabiliste du partenaire en cas de défaite (p = 0,5).
+- **WM :** calcul d'un score pondéré pour chaque couleur, avec un facteur de décroissance de 0,7 favorisant les observations récentes.
+- **WSLS :** conservation de la couleur en cas de victoire et adoption de la couleur du partenaire en cas de défaite.
+
+Les trois règles respectent l'interface commune et utilisent uniquement les informations locales disponibles pour chaque agent.
+
+#### 5.3. Tests et difficultés
+J'ai réalisé des tests unitaires pour vérifier les comportements attendus des nouvelles règles ainsi que leurs cas limites.
+Pour PI, la principale difficulté concernait la reproductibilité des décisions aléatoires. J'ai utilisé différentes graines pour tester l'imitation et la conservation de la couleur après une défaite.
+Pour WM, j'ai vérifié que les observations récentes pouvaient l'emporter sur une majorité d'observations anciennes.
+Enfin, les tests de WSLS permettent de vérifier le comportement déterministe de la règle en cas de victoire ou de défaite.
+
